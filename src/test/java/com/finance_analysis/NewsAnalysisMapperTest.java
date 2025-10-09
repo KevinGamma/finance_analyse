@@ -34,6 +34,6 @@ class NewsAnalysisMapperTest {
         List<NewsAnalysisRecord> recent = mapper.findRecent(5);
 
         assertThat(recent).isNotEmpty();
-        assertThat(recent.getFirst().getKeyword()).isEqualTo("AI");
+        assertThat(recent.get(0).getKeyword()).isEqualTo("AI");
     }
 }

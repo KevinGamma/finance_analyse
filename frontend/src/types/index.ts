@@ -210,3 +210,82 @@ export interface StructuredWithSeriesResult {
   extracted: ExtractedJson;
   candles: TimeSeriesCandle[];
 }
+export type DecisionMode = "OPTION" | "FREE_FORM";
+
+export interface StrategyGameChoice {
+  id: string;
+  label: string;
+  description: string;
+  tone: 'bold' | 'steady' | 'chaotic' | 'ally';
+  consequence: string;
+}
+
+export interface StrategyGameStat {
+  name: string;
+  mood: string;
+  currentValue: string;
+  projectedRange: string;
+  momentum: number;
+}
+
+export interface StrategyGameState {
+  turnTitle: string;
+  situationSummary: string;
+  gmTip: string;
+  momentumSummary: string;
+  stats: StrategyGameStat[];
+  choices: StrategyGameChoice[];
+}
+
+export interface DecisionSupportRequestPayload {
+  companyCode: string;
+  decisionMode: DecisionMode;
+  selectedOption?: string;
+  freeFormInput?: string;
+}
+
+export interface IndicatorImpactRangeDto {
+  indicator: string;
+  sentiment: string;
+  baseline: number;
+  expectedMin: number;
+  expectedMax: number;
+  units: string;
+}
+
+export interface DecisionBacktestWindowDto {
+  windowPeriod: string;
+  cumulativeReturn: number;
+  annualizedReturn: number;
+}
+
+export interface DecisionBacktestSummaryDto {
+  scenarioName: string;
+  windowMonths: number;
+  medianCumulativeReturn: number;
+  bestCumulativeReturn: number;
+  worstCumulativeReturn: number;
+  hitRate: number;
+  annualizedVolatility: number;
+  maxDrawdown: number;
+  confidenceDescription: string;
+  bestWindow: DecisionBacktestWindowDto;
+  worstWindow: DecisionBacktestWindowDto;
+  medianWindow: DecisionBacktestWindowDto;
+}
+
+export interface DecisionSupportResponseDto {
+  id?: number;
+  companyCode: string;
+  decisionMode: DecisionMode;
+  scenarioKey: string;
+  scenarioName: string;
+  scenarioNarrative: string;
+  llmNarrative: string;
+  recommendedActions: string[];
+  risksToMonitor: string[];
+  indicatorImpacts: IndicatorImpactRangeDto[];
+  backtestSummary: DecisionBacktestSummaryDto;
+  gameState?: StrategyGameState;
+  evaluatedAt: string;
+}

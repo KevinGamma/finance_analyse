@@ -7,19 +7,22 @@
             <h3 class="card-title">K线图查看</h3>
             <p v-if="klineMetaDetails" class="kline-meta">{{ klineMetaDetails }}</p>
           </div>
-          <el-form class="kline-form" inline size="small" @submit.prevent>
-            <el-form-item>
-              <el-input v-model="form.symbol" maxlength="10" placeholder="示例：AAPL" @keyup.enter="load" />
-            </el-form-item>
-            <el-form-item>
-              <el-select v-model="form.interval" placeholder="时间间隔" style="width: 120px">
-                <el-option v-for="item in intervals" :key="item.value" :label="item.label" :value="item.value" />
-              </el-select>
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" :loading="loading" @click="load">获取K线</el-button>
-            </el-form-item>
-          </el-form>
+          <div class="right">
+            <el-form class="kline-form" inline size="small" @submit.prevent>
+              <el-form-item>
+                <el-input v-model="form.symbol" maxlength="10" placeholder="示例：AAPL" @keyup.enter="load" />
+              </el-form-item>
+              <el-form-item>
+                <el-select v-model="form.interval" placeholder="时间间隔" style="width: 120px">
+                  <el-option v-for="item in intervals" :key="item.value" :label="item.label" :value="item.value" />
+                </el-select>
+              </el-form-item>
+              <el-form-item>
+                <el-button type="primary" :loading="loading" @click="load">获取K线</el-button>
+              </el-form-item>
+            </el-form>
+            <el-button class="back-btn" text type="primary" @click="goBack">返回</el-button>
+          </div>
         </div>
       </template>
       <div class="kline-body">
@@ -37,6 +40,10 @@ import KLineChart from '../components/KLineChart.vue';
 import { fetchIntradaySeries, mapIntradayToCandles } from '../api/stockAnalysis';
 import type { IntradayInterval, TimeSeriesCandle } from '../types';
 import { extractErrorMessage } from '../utils/errors';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+const goBack = () => router.push({ name: 'stocks-home' });
 
 const intervals = [
   { label: '1分钟', value: '1min' },
@@ -92,4 +99,6 @@ async function load() {
 .kline-card-header { display: flex; justify-content: space-between; align-items: center; }
 .card-title { margin: 0; font-weight: 700; font-size: 18px; color: #32475b; }
 .kline-meta { margin: 6px 0 0; color: #6b7a90; font-size: 13px; }
+.right { display: flex; align-items: center; gap: 8px; }
+.back-btn { font-weight: 500; }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <div ref="chartRef" class="kline-chart" :style="{ height: computedHeight }"></div>
+  <div ref="chartRef" class="kline-chart" :style="{ height: effectiveHeight }"></div>
 </template>
 
 <script setup lang="ts">
@@ -16,12 +16,15 @@ const props = defineProps<Props>();
 const chartRef = ref<HTMLDivElement | null>(null);
 let chart: echarts.ECharts | null = null;
 let ro: ResizeObserver | null = null;
+const fullscreenActive = ref(false);
 
-const computedHeight = computed(() => {
+const baseHeight = computed(() => {
   if (props.height == null) return '360px';
   if (typeof props.height === 'number') return props.height + 'px';
   return props.height;
 });
+
+const effectiveHeight = computed(() => fullscreenActive.value ? '100vh' : baseHeight.value);
 
 function formatCandles() {
   return props.candles.map(c => [c.open, c.close, c.low, c.high]);
@@ -128,9 +131,12 @@ function handleResize() {
 }
 
 function onFullscreenChange() {
+  const el = chartRef.value as HTMLElement | null;
+  fullscreenActive.value = !!(document.fullscreenElement && el && document.fullscreenElement.contains(el));
   // Resize a few times to accommodate transitions/animation of fullscreen
   setTimeout(() => chart?.resize(), 50);
   setTimeout(() => chart?.resize(), 200);
+  setTimeout(() => chart?.resize(), 400);
 }
 
 function setupResizeObserver() {
@@ -152,7 +158,7 @@ watch(() => props.candles, async (val) => {
   render();
 }, { deep: true });
 
-watch(computedHeight, () => {
+watch(baseHeight, () => {
   setTimeout(() => chart?.resize(), 50);
 });
 

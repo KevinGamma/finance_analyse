@@ -43,6 +43,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(body);
     }
 
+    @ExceptionHandler(DecisionSupportException.class)
+    public ResponseEntity<Map<String, Object>> handleDecision(DecisionSupportException ex) {
+        log.warn("Decision support error", ex);
+        Map<String, Object> body = createBaseBody(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(body);
+    }
+
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<Map<String, Object>> handleDataAccess(DataAccessException ex) {
         log.error("Database operation failed", ex);

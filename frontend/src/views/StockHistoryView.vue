@@ -2,8 +2,11 @@
   <div class="stock-history">
     <el-card class="history-card" shadow="hover">
       <template #header>
-        <div class="card-title">
-          近期分析记录
+        <div class="card-header">
+          <div class="card-title">
+            近期分析记录
+          </div>
+          <el-button class="back-btn" text type="primary" @click="goBack">返回</el-button>
         </div>
       </template>
 
@@ -70,6 +73,10 @@ import StockAdvicePanel from '../components/StockAdvicePanel.vue';
 import KLineChart from '../components/KLineChart.vue';
 import type { ExtractedJson, SingleStockApiResponse, StockAnalysisResponse, TimeSeriesCandle } from '../types';
 import { formatDate, toReadableText } from '../utils/display';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+const goBack = () => router.push({ name: 'stocks-home' });
 
 const loading = ref(false);
 const rows = ref<StockAnalysisResponse[]>([]);
@@ -111,7 +118,9 @@ onMounted(load);
 <style scoped>
 .stock-history { display: flex; flex-direction: column; gap: 16px; }
 .history-card { border-radius: 16px; }
+.card-header { display: flex; justify-content: space-between; align-items: center; }
 .card-title { font-weight: 700; font-size: 18px; color: #32475b; }
+.back-btn { font-weight: 500; }
 .toolbar { padding: 8px 0 12px; }
 .dialog-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; color: #32475b; }
 .dialog-meta { margin-bottom: 12px; color: #6b7a90; }

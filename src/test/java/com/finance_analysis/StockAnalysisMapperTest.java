@@ -24,6 +24,7 @@ class StockAnalysisMapperTest {
     void insertAndFetchRecent() {
         StockAnalysisRecord record = new StockAnalysisRecord();
         record.setStockCode("TEST");
+        record.setAnalysisType("COMPREHENSIVE");
         record.setRawResponse("{\"message\":\"ok\"}");
         record.setRequestedAt(LocalDateTime.now());
 
@@ -34,6 +35,6 @@ class StockAnalysisMapperTest {
         List<StockAnalysisRecord> recent = mapper.findRecent(5);
 
         assertThat(recent).isNotEmpty();
-        assertThat(recent.getFirst().getStockCode()).isEqualTo("TEST");
+        assertThat(recent.get(0).getStockCode()).isEqualTo("TEST");
     }
 }

@@ -1,4 +1,4 @@
-﻿import { createRouter, createWebHistory } from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 
 import { ensureAuthReady, useAuthState } from '../services/auth';
 
@@ -52,6 +52,12 @@ const router = createRouter({
       path: '/news',
       name: 'news',
       component: () => import('../views/NewsAnalysisView.vue'),
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/decision-support',
+      name: 'decision-support',
+      component: () => import('../views/DecisionSupportView.vue'),
       meta: { requiresAuth: true }
     },
     {

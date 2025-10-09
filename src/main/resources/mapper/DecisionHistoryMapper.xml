@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance_analysis.mapper.DecisionHistoryMapper">
+
+    <resultMap id="DecisionHistoryRecordMap" type="com.finance_analysis.model.DecisionHistoryRecord">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="company_code" property="companyCode"/>
+        <result column="decision_mode" property="decisionMode"/>
+        <result column="scenario_key" property="scenarioKey"/>
+        <result column="decision_input" property="decisionInput"/>
+        <result column="response_payload" property="responsePayload"/>
+        <result column="evaluated_at" property="evaluatedAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.finance_analysis.model.DecisionHistoryRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO decision_support_history (user_id, company_code, decision_mode, scenario_key, decision_input, response_payload, evaluated_at)
+        VALUES (#{userId}, #{companyCode}, #{decisionMode}, #{scenarioKey}, #{decisionInput}, #{responsePayload}, #{evaluatedAt})
+    </insert>
+
+    <select id="findRecentByUser" resultMap="DecisionHistoryRecordMap">
+        SELECT id, user_id, company_code, decision_mode, scenario_key, decision_input, response_payload, evaluated_at
+        FROM decision_support_history
+        WHERE user_id = #{userId}
+        ORDER BY evaluated_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findLatestByUserAndCompany" resultMap="DecisionHistoryRecordMap">
+        SELECT id, user_id, company_code, decision_mode, scenario_key, decision_input, response_payload, evaluated_at
+        FROM decision_support_history
+        WHERE user_id = #{userId}
+          AND company_code = #{companyCode}
+        ORDER BY evaluated_at DESC
+        LIMIT 1
+    </select>
+
+    <select id="countByUserAndCompany" resultType="int">
+        SELECT COUNT(1)
+        FROM decision_support_history
+        WHERE user_id = #{userId}
+          AND company_code = #{companyCode}
+    </select>
+
+    <delete id="deleteByUserId">
+        DELETE FROM decision_support_history
+        WHERE user_id = #{userId}
+    </delete>
+
+
+</mapper>

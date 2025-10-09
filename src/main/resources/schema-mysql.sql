@@ -25,3 +25,15 @@ CREATE TABLE IF NOT EXISTS news_analyse (
     requested_at TIMESTAMP NOT NULL,
     INDEX idx_news_analyse_requested_at (requested_at)
 );
+CREATE TABLE IF NOT EXISTS decision_support_history (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    company_code VARCHAR(64) NOT NULL,
+    decision_mode VARCHAR(32) NOT NULL,
+    scenario_key VARCHAR(64) NOT NULL,
+    decision_input TEXT NOT NULL,
+    response_payload LONGTEXT NOT NULL,
+    evaluated_at TIMESTAMP NOT NULL,
+    INDEX idx_decision_support_history_user_created_at (user_id, evaluated_at),
+    CONSTRAINT fk_decision_support_history_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

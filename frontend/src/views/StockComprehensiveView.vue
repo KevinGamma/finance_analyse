@@ -2,7 +2,10 @@
   <div class="stock-comprehensive">
     <el-card class="form-card" shadow="hover">
       <template #header>
-        <div class="card-title">综合分析</div>
+        <div class="card-header">
+          <div class="card-title">综合分析</div>
+          <el-button class="back-btn" text type="primary" @click="goBack">返回</el-button>
+        </div>
       </template>
       <el-form
         ref="stockFormRef"
@@ -49,8 +52,12 @@ import { analyzeStock } from '../api/stockAnalysis';
 import type { StockAnalysisResponse } from '../types';
 import { formatDate, toReadableText } from '../utils/display';
 import { extractErrorMessage } from '../utils/errors';
+import { useRouter } from 'vue-router';
 
 interface StockFormModel { stockCode: string }
+
+const router = useRouter();
+const goBack = () => router.push({ name: 'stocks-home' });
 
 const stockFormRef = ref<FormInstance>();
 const stockForm = reactive<StockFormModel>({ stockCode: '' });
@@ -93,7 +100,9 @@ async function submitStockForm() {
   gap: 16px;
 }
 .form-card { border-radius: 16px; }
+.card-header { display: flex; justify-content: space-between; align-items: center; }
 .card-title { font-weight: 700; font-size: 18px; color: #32475b; }
+.back-btn { font-weight: 500; }
 .analysis-form { margin-bottom: 16px; }
 .section-title { margin: 0 0 12px; font-size: 16px; font-weight: 600; color: #3a8ee6; }
 .analysis-result { background: #f7f9fc; border-radius: 10px; padding: 16px 14px; }

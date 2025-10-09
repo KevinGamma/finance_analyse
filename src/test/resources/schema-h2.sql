@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS stock_analyse (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     stock_code VARCHAR(64) NOT NULL,
+    analysis_type VARCHAR(32) NOT NULL DEFAULT 'COMPREHENSIVE',
     raw_response TEXT NOT NULL,
     requested_at TIMESTAMP NOT NULL
 );

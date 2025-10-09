@@ -1,26 +1,37 @@
-﻿<template>
+<template>
   <div class="home-page">
     <section class="hero">
-      <h2>{{ currentUser?.username }}，欢迎回来，请选择要执行的操作</h2>
-      <p>进入股票分析或新闻分析模块。</p>
+      <!-- 修复乱码：欢迎语 -->
+      <h2>欢迎回来，{{ currentUser?.username }}！请选择要执行的任务</h2>
+      <p>一个融合行情、资讯与策略分析的协同平台</p>
     </section>
 
     <el-row :gutter="20" class="option-grid">
-      <el-col :xs="24" :md="12">
+      <el-col :xs="24" :md="8">
         <el-card class="option-card" shadow="hover">
           <div class="card-body">
-            <h3>股票分析</h3>
-            <p>进入股票分析功能页面，包含综合分析、结构化分析、K线查看与历史记录。</p>
-            <el-button type="primary" @click="goToStocks">进入股票分析</el-button>
+            <h3>股票分析中心</h3>
+            <p>查看综合 / 结构化分析、K 线图、历史回测及指标趋势等。</p>
+            <el-button type="primary" @click="goToStocks">进入股票模块</el-button>
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :md="12">
+      <el-col :xs="24" :md="8">
         <el-card class="option-card" shadow="hover">
           <div class="card-body">
-            <h3>新闻分析</h3>
-            <p>追踪重点主题的新闻热度与情绪变化。</p>
-            <el-button type="primary" plain @click="goToNews">进入新闻分析</el-button>
+            <h3>资讯情报</h3>
+            <p>追踪市场热点、情绪变化与潜在风险信号。</p>
+            <el-button type="primary" plain @click="goToNews">前往资讯分析</el-button>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :xs="24" :md="8">
+        <el-card class="option-card" shadow="hover">
+          <div class="card-body">
+            <!-- 原本已有正确实体编码，这里统一成直接中文也可 -->
+            <h3>战术指挥台</h3>
+            <p>借助 DeepSeek 剧本引擎，选择按钮即可推进回合。</p>
+            <el-button type="primary" text @click="goToDecision">打开战术指挥台</el-button>
           </div>
         </el-card>
       </el-col>
@@ -37,6 +48,7 @@ const { currentUser } = useAuthState();
 
 const goToStocks = () => router.push({ name: 'stocks-home' });
 const goToNews = () => router.push({ name: 'news' });
+const goToDecision = () => router.push({ name: 'decision-support' });
 </script>
 
 <style scoped>
