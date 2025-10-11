@@ -15,12 +15,27 @@
         class="analysis-form"
       >
         <el-form-item label="股票代码" prop="stockCode">
-          <el-input
+          <el-autocomplete
             v-model="stockForm.stockCode"
-            maxlength="10"
-            placeholder="示例：AAPL"
+            :fetch-suggestions="fetchStockSuggestions"
+            :debounce="250"
+            :loading="searchLoading"
+            :trigger-on-focus="false"
+            maxlength="12"
+            value-key="value"
+            placeholder="输入股票代码或关键词"
+            class="stock-autocomplete"
+            @select="handleSuggestionSelect"
             @keyup.enter="submitStockForm"
-          />
+          >
+            <template #default="{ item }">
+              <div class="suggestion-option">
+                <span class="suggestion-symbol">{{ item.value }}</span>
+                <span class="suggestion-name">{{ item.display }}</span>
+                <span class="suggestion-meta" v-if="item.meta">{{ item.meta }}</span>
+              </div>
+            </template>
+          </el-autocomplete>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" :loading="stockLoading" @click="submitStockForm">生成综合分析</el-button>
@@ -48,13 +63,19 @@
 import { reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
-import { analyzeStock } from '../api/stockAnalysis';
-import type { StockAnalysisResponse } from '../types';
+import { analyzeStock, searchStockSymbols } from '../api/stockAnalysis';
+import type { StockAnalysisResponse, StockSuggestion } from '../types';
 import { formatDate, toReadableText } from '../utils/display';
 import { extractErrorMessage } from '../utils/errors';
 import { useRouter } from 'vue-router';
 
 interface StockFormModel { stockCode: string }
+interface SuggestionOption {
+  value: string;
+  display: string;
+  meta?: string;
+  source: StockSuggestion;
+}
 
 const router = useRouter();
 const goBack = () => router.push({ name: 'stocks-home' });
@@ -63,28 +84,67 @@ const stockFormRef = ref<FormInstance>();
 const stockForm = reactive<StockFormModel>({ stockCode: '' });
 const stockLoading = ref(false);
 const stockAnalysisResult = ref<StockAnalysisResponse | null>(null);
+const searchLoading = ref(false);
 
 const stockRules = reactive<FormRules<StockFormModel>>({
   stockCode: [
-    { required: true, message: '请输入股票代码', trigger: 'blur' },
-    {
-      pattern: /^[A-Za-z]{1,10}$/,
-      message: '仅支持 1-10 位英文字母的股票代码',
-      trigger: 'blur'
-    }
+    { required: true, message: 'Please enter a stock code or keyword', trigger: 'blur' },
+    { pattern: /^[A-Za-z0-9.\-]{1,12}$/, message: 'Select a suggestion or enter a valid stock code (letters, numbers, . or -)', trigger: 'blur' }
   ]
 });
 
+const MIN_QUERY_LENGTH = 2;
+
+function toSuggestionOption(suggestion: StockSuggestion): SuggestionOption {
+  const name = suggestion.shortName || suggestion.longName || '';
+  const metaParts = [suggestion.exchange, suggestion.region].filter((part): part is string => !!part && part.trim().length > 0);
+  return {
+    value: suggestion.symbol,
+    display: name || suggestion.symbol,
+    meta: metaParts.join(' · ') || suggestion.type || undefined,
+    source: suggestion
+  };
+}
+
+async function fetchStockSuggestions(queryString: string, cb: (results: SuggestionOption[]) => void) {
+  const trimmed = queryString.trim();
+  if (trimmed.length < MIN_QUERY_LENGTH) {
+    cb([]);
+    return;
+  }
+  searchLoading.value = true;
+  try {
+    const suggestions = await searchStockSymbols(trimmed);
+    cb(suggestions.map(toSuggestionOption));
+  } catch (error) {
+    console.debug('Failed to fetch stock suggestions', error);
+    cb([]);
+  } finally {
+    searchLoading.value = false;
+  }
+}
+
+function handleSuggestionSelect(option: SuggestionOption) {
+  stockForm.stockCode = option.value;
+  if (stockFormRef.value) {
+    stockFormRef.value.clearValidate('stockCode');
+  }
+}
+
 async function submitStockForm() {
   if (!stockFormRef.value) return;
-  try { await stockFormRef.value.validate(); } catch { return; }
+  try {
+    await stockFormRef.value.validate();
+  } catch {
+    return;
+  }
   stockLoading.value = true;
   try {
     const code = stockForm.stockCode.trim().toUpperCase();
     const response = await analyzeStock({ stockCode: code, analysisType: 'COMPREHENSIVE' });
     stockAnalysisResult.value = response;
     stockForm.stockCode = '';
-    ElMessage.success(`已生成 ${response.stockCode} 的综合分析`);
+    ElMessage.success(`Generated comprehensive analysis for ${response.stockCode}`);
   } catch (error) {
     ElMessage.error(extractErrorMessage(error));
   } finally {
@@ -109,4 +169,9 @@ async function submitStockForm() {
 .analysis-result__meta { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: #3a8ee6; font-weight: 500; }
 .analysis-result__scroll { max-height: 320px; background: #f0f4fa; border-radius: 6px; padding: 8px 10px; }
 .analysis-result pre { margin: 0; font-family: 'Fira Code', Consolas, monospace; white-space: pre-wrap; word-break: break-word; font-size: 15px; color: #222; }
+.stock-autocomplete { width: 100%; }
+.suggestion-option { display: flex; flex-direction: column; line-height: 1.3; padding: 4px 0; }
+.suggestion-symbol { font-weight: 600; color: #1f4e78; }
+.suggestion-name { font-size: 13px; color: #3c4858; }
+.suggestion-meta { font-size: 12px; color: #909399; }
 </style>

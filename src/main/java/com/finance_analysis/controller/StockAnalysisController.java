@@ -16,9 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.finance_analysis.dto.IntradayTimeSeriesResponse;
 import com.finance_analysis.dto.StockAnalysisRequest;
 import com.finance_analysis.dto.StockAnalysisResponse;
+import com.finance_analysis.dto.StockSuggestion;
 import com.finance_analysis.service.AuthService;
 import com.finance_analysis.service.IntradayMarketDataService;
 import com.finance_analysis.service.StockAnalysisService;
+import com.finance_analysis.service.StockSymbolSearchService;
 
 import jakarta.validation.Valid;
 
@@ -30,13 +32,16 @@ public class StockAnalysisController {
     private final StockAnalysisService stockAnalysisService;
     private final IntradayMarketDataService intradayMarketDataService;
     private final AuthService authService;
+    private final StockSymbolSearchService stockSymbolSearchService;
 
     public StockAnalysisController(StockAnalysisService stockAnalysisService,
                                    IntradayMarketDataService intradayMarketDataService,
-                                   AuthService authService) {
+                                   AuthService authService,
+                                   StockSymbolSearchService stockSymbolSearchService) {
         this.stockAnalysisService = stockAnalysisService;
         this.intradayMarketDataService = intradayMarketDataService;
         this.authService = authService;
+        this.stockSymbolSearchService = stockSymbolSearchService;
     }
 
     @PostMapping("/analysis")
@@ -67,5 +72,11 @@ public class StockAnalysisController {
                                                @RequestHeader(value = "Authorization", required = false) String authorization) {
         authService.requireUser(authorization);
         return intradayMarketDataService.fetchIntradaySeries(symbol, interval);
+    }
+
+    @GetMapping("/search")
+    public List<StockSuggestion> search(@RequestParam("query") String query,
+                                        @RequestParam(value = "limit", required = false) Integer limit) {
+        return stockSymbolSearchService.search(query, limit);
     }
 }

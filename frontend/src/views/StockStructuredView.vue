@@ -9,7 +9,27 @@
       </template>
       <el-form ref="stockFormRef" :model="stockForm" :rules="stockRules" label-position="top" class="analysis-form">
         <el-form-item label="股票代码" prop="stockCode">
-          <el-input v-model="stockForm.stockCode" maxlength="10" placeholder="示例：AAPL" @keyup.enter="submit" />
+          <el-autocomplete
+            v-model="stockForm.stockCode"
+            :fetch-suggestions="fetchStockSuggestions"
+            :debounce="250"
+            :loading="searchLoading"
+            :trigger-on-focus="false"
+            maxlength="12"
+            value-key="value"
+            placeholder="输入股票代码或关键词"
+            class="stock-autocomplete"
+            @select="handleSuggestionSelect"
+            @keyup.enter="submit"
+          >
+            <template #default="{ item }">
+              <div class="suggestion-option">
+                <span class="suggestion-symbol">{{ item.value }}</span>
+                <span class="suggestion-name">{{ item.display }}</span>
+                <span class="suggestion-meta" v-if="item.meta">{{ item.meta }}</span>
+              </div>
+            </template>
+          </el-autocomplete>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" :loading="loading" @click="submit">生成结构化分析</el-button>
@@ -36,14 +56,20 @@
 import { reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
-import { analyzeStock, toExtractedJson, extractTimeSeries } from '../api/stockAnalysis';
-import type { ExtractedJson, SingleStockApiResponse, TimeSeriesCandle } from '../types';
+import { analyzeStock, toExtractedJson, extractTimeSeries, searchStockSymbols } from '../api/stockAnalysis';
+import type { ExtractedJson, SingleStockApiResponse, TimeSeriesCandle, StockSuggestion } from '../types';
 import { extractErrorMessage } from '../utils/errors';
 import StockAdvicePanel from '../components/StockAdvicePanel.vue';
 import KLineChart from '../components/KLineChart.vue';
 import { useRouter } from 'vue-router';
 
 interface StockFormModel { stockCode: string }
+interface SuggestionOption {
+  value: string;
+  display: string;
+  meta?: string;
+  source: StockSuggestion;
+}
 
 const router = useRouter();
 const goBack = () => router.push({ name: 'stocks-home' });
@@ -53,26 +79,70 @@ const stockForm = reactive<StockFormModel>({ stockCode: '' });
 const loading = ref(false);
 const data = ref<ExtractedJson | null>(null);
 const candles = ref<TimeSeriesCandle[]>([]);
+const searchLoading = ref(false);
 
 const stockRules = reactive<FormRules<StockFormModel>>({
   stockCode: [
-    { required: true, message: '请输入股票代码', trigger: 'blur' },
-    { pattern: /^[A-Za-z]{1,10}$/, message: '仅支持 1-10 位英文字母的股票代码', trigger: 'blur' }
+    { required: true, message: 'Please enter a stock code or keyword', trigger: 'blur' },
+    { pattern: /^[A-Za-z0-9.\-]{1,12}$/, message: 'Select a suggestion or enter a valid stock code (letters, numbers, . or -)', trigger: 'blur' }
   ]
 });
 
+const MIN_QUERY_LENGTH = 2;
+
+function toSuggestionOption(suggestion: StockSuggestion): SuggestionOption {
+  const name = suggestion.shortName || suggestion.longName || '';
+  const metaParts = [suggestion.exchange, suggestion.region].filter((part): part is string => !!part && part.trim().length > 0);
+  return {
+    value: suggestion.symbol,
+    display: name || suggestion.symbol,
+    meta: metaParts.join(' · ') || suggestion.type || undefined,
+    source: suggestion
+  };
+}
+
+async function fetchStockSuggestions(queryString: string, cb: (results: SuggestionOption[]) => void) {
+  const trimmed = queryString.trim();
+  if (trimmed.length < MIN_QUERY_LENGTH) {
+    cb([]);
+    return;
+  }
+  searchLoading.value = true;
+  try {
+    const suggestions = await searchStockSymbols(trimmed);
+    cb(suggestions.map(toSuggestionOption));
+  } catch (error) {
+    console.debug('Failed to fetch stock suggestions', error);
+    cb([]);
+  } finally {
+    searchLoading.value = false;
+  }
+}
+
+function handleSuggestionSelect(option: SuggestionOption) {
+  stockForm.stockCode = option.value;
+  if (stockFormRef.value) {
+    stockFormRef.value.clearValidate('stockCode');
+  }
+}
+
 async function submit() {
   if (!stockFormRef.value) return;
-  try { await stockFormRef.value.validate(); } catch { return; }
+  try {
+    await stockFormRef.value.validate();
+  } catch {
+    return;
+  }
   loading.value = true;
   try {
     const code = stockForm.stockCode.trim().toUpperCase();
     const resp = await analyzeStock({ stockCode: code, analysisType: 'STRUCTURED' });
     data.value = toExtractedJson(resp.analysis as SingleStockApiResponse);
     candles.value = extractTimeSeries(resp.analysis as SingleStockApiResponse);
-    ElMessage.success(`已生成 ${code} 的结构化分析`);
+    ElMessage.success(`Generated structured analysis for ${code}`);
   } catch (err) {
-    data.value = null; candles.value = [];
+    data.value = null;
+    candles.value = [];
     ElMessage.error(extractErrorMessage(err));
   } finally {
     loading.value = false;
@@ -90,4 +160,9 @@ async function submit() {
 .section-title { margin: 0 0 12px; font-size: 16px; font-weight: 600; color: #3a8ee6; }
 .section-sub-title { margin: 12px 0; font-size: 14px; font-weight: 600; color: #32475b; }
 .kline-wrap { margin-top: 12px; }
+.stock-autocomplete { width: 100%; }
+.suggestion-option { display: flex; flex-direction: column; line-height: 1.3; padding: 4px 0; }
+.suggestion-symbol { font-weight: 600; color: #1f4e78; }
+.suggestion-name { font-size: 13px; color: #3c4858; }
+.suggestion-meta { font-size: 12px; color: #909399; }
 </style>

@@ -32,6 +32,16 @@ export interface StockAnalysisResponse {
   requestedAt: string;
 }
 
+export interface StockSuggestion {
+  symbol: string;
+  shortName?: string;
+  longName?: string;
+  exchange?: string;
+  region?: string;
+  type?: string;
+  score?: number;
+}
+
 export interface NewsAnalysisRequest {
   keyword: string;
 }

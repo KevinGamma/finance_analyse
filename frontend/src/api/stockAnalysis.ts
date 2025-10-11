@@ -1,4 +1,4 @@
-﻿import type { StockAnalysisRequest, StockAnalysisResponse } from '../types';
+﻿import type { StockAnalysisRequest, StockAnalysisResponse, StockSuggestion } from '../types';
 import { apiClient } from './client';
 import type { ExtractedJson, SingleStockApiResponse, SingleStockApiEnvelope, TimeSeriesRawMap, TimeSeriesCandle, StructuredWithSeriesResult, IntradaySeriesResponse, IntradayInterval } from '../types';
 
@@ -33,6 +33,13 @@ export function mapIntradayToCandles(series: IntradaySeriesResponse): TimeSeries
 
 export async function analyzeSingleStockRaw(code: string): Promise<unknown> {
   const { data } = await apiClient.get('/stocks/analyze', { params: { code } });
+  return data;
+}
+
+export async function searchStockSymbols(query: string, limit = 8): Promise<StockSuggestion[]> {
+  const clean = query.trim();
+  if (!clean) return [];
+  const { data } = await apiClient.get<StockSuggestion[]>('/stocks/search', { params: { query: clean, limit } });
   return data;
 }
 
@@ -86,3 +93,4 @@ export async function analyzeSingleStockWithSeries(code: string): Promise<Struct
   const candles = extractTimeSeries(raw as SingleStockApiResponse);
   return { extracted, candles };
 }
+

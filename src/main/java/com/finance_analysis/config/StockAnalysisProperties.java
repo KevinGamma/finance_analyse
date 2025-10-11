@@ -10,6 +10,7 @@ public class StockAnalysisProperties {
     private URI comprehensiveUrl;
     private URI structuredUrl;
     private URI alphaVantageUrl = URI.create("https://www.alphavantage.co/query");
+    private URI symbolSearchUrl = URI.create("https://query1.finance.yahoo.com/v1/finance/search");
     private String alphaVantageApiKey;
     private String intradayOutputSize = "compact";
 
@@ -43,6 +44,14 @@ public class StockAnalysisProperties {
 
     public void setAlphaVantageApiKey(String alphaVantageApiKey) {
         this.alphaVantageApiKey = alphaVantageApiKey;
+    }
+
+    public URI getSymbolSearchUrl() {
+        return symbolSearchUrl;
+    }
+
+    public void setSymbolSearchUrl(URI symbolSearchUrl) {
+        this.symbolSearchUrl = symbolSearchUrl;
     }
 
     public String getIntradayOutputSize() {

@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Pattern;
 public class StockAnalysisRequest {
 
     @NotBlank(message = "Stock code is required")
-    @Pattern(regexp = "^[A-Z]{4}$", message = "Stock code must be four uppercase characters e.g. AAPL")
+    @Pattern(regexp = "^[A-Za-z0-9.\\-]{1,12}$", message = "Stock code may include letters, numbers, dots or hyphens (max 12 characters)")
     private String stockCode;
 
     @NotBlank(message = "Analysis type is required")
