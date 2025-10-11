@@ -50,6 +50,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(body);
     }
 
+    @ExceptionHandler(TradingException.class)
+    public ResponseEntity<Map<String, Object>> handleTrading(TradingException ex) {
+        log.warn("Paper trading error", ex);
+        Map<String, Object> body = createBaseBody(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<Map<String, Object>> handleDataAccess(DataAccessException ex) {
         log.error("Database operation failed", ex);

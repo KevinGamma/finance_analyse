@@ -1,37 +1,44 @@
-<template>
+﻿<template>
   <div class="home-page">
     <section class="hero">
-      <!-- 修复乱码：欢迎语 -->
-      <h2>欢迎回来，{{ currentUser?.username }}！请选择要执行的任务</h2>
-      <p>一个融合行情、资讯与策略分析的协同平台</p>
+      <h2>欢迎回来，{{ currentUser?.username }}！请选择需要执行的功能。</h2>
+      <p>行情洞察、新闻分析、策略支持与模拟交易，一站式完成。</p>
     </section>
 
     <el-row :gutter="20" class="option-grid">
-      <el-col :xs="24" :md="8">
+      <el-col :xs="24" :md="12" :lg="6">
         <el-card class="option-card" shadow="hover">
           <div class="card-body">
             <h3>股票分析中心</h3>
-            <p>查看综合 / 结构化分析、K 线图、历史回测及指标趋势等。</p>
+            <p>查看综合/结构化分析、K 线图、历史记录与指标洞察。</p>
             <el-button type="primary" @click="goToStocks">进入股票模块</el-button>
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :md="8">
+      <el-col :xs="24" :md="12" :lg="6">
         <el-card class="option-card" shadow="hover">
           <div class="card-body">
-            <h3>资讯情报</h3>
-            <p>追踪市场热点、情绪变化与潜在风险信号。</p>
-            <el-button type="primary" plain @click="goToNews">前往资讯分析</el-button>
+            <h3>新闻智能解读</h3>
+            <p>捕捉热点新闻脉络，洞察市场变化与潜在风险信号。</p>
+            <el-button type="primary" plain @click="goToNews">前往新闻分析</el-button>
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :md="8">
+      <el-col :xs="24" :md="12" :lg="6">
         <el-card class="option-card" shadow="hover">
           <div class="card-body">
-            <!-- 原本已有正确实体编码，这里统一成直接中文也可 -->
-            <h3>战术指挥台</h3>
-            <p>借助 DeepSeek 剧本引擎，选择按钮即可推进回合。</p>
-            <el-button type="primary" text @click="goToDecision">打开战术指挥台</el-button>
+            <h3>模拟交易</h3>
+            <p>使用虚拟资金实时下单，跟踪持仓、盈亏与交易记录。</p>
+            <el-button type="primary" plain @click="goToPaperTrading">开启模拟下单</el-button>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :xs="24" :md="12" :lg="6">
+        <el-card class="option-card" shadow="hover">
+          <div class="card-body">
+            <h3>策略指挥台</h3>
+            <p>借助智能对话与情景推演，为复杂决策提供灵感与支持。</p>
+            <el-button type="primary" text @click="goToDecision">进入策略指挥台</el-button>
           </div>
         </el-card>
       </el-col>
@@ -48,6 +55,7 @@ const { currentUser } = useAuthState();
 
 const goToStocks = () => router.push({ name: 'stocks-home' });
 const goToNews = () => router.push({ name: 'news' });
+const goToPaperTrading = () => router.push({ name: 'paper-trading' });
 const goToDecision = () => router.push({ name: 'decision-support' });
 </script>
 

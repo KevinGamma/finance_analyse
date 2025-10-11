@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="stock-comprehensive">
     <el-card class="form-card" shadow="hover">
       <template #header>
@@ -61,7 +61,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElNotification } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 import { analyzeStock, searchStockSymbols } from '../api/stockAnalysis';
 import type { StockAnalysisResponse, StockSuggestion } from '../types';
@@ -69,7 +69,10 @@ import { formatDate, toReadableText } from '../utils/display';
 import { extractErrorMessage } from '../utils/errors';
 import { useRouter } from 'vue-router';
 
-interface StockFormModel { stockCode: string }
+interface StockFormModel {
+  stockCode: string;
+}
+
 interface SuggestionOption {
   value: string;
   display: string;
@@ -88,8 +91,12 @@ const searchLoading = ref(false);
 
 const stockRules = reactive<FormRules<StockFormModel>>({
   stockCode: [
-    { required: true, message: 'Please enter a stock code or keyword', trigger: 'blur' },
-    { pattern: /^[A-Za-z0-9.\-]{1,12}$/, message: 'Select a suggestion or enter a valid stock code (letters, numbers, . or -)', trigger: 'blur' }
+    { required: true, message: '请输入股票代码或关键词', trigger: 'blur' },
+    {
+      pattern: /^[A-Za-z0-9.\-]{1,12}$/,
+      message: '请输入有效的股票代码（仅限字母、数字、. 或 -），或从列表中选择',
+      trigger: 'blur'
+    }
   ]
 });
 
@@ -97,7 +104,9 @@ const MIN_QUERY_LENGTH = 2;
 
 function toSuggestionOption(suggestion: StockSuggestion): SuggestionOption {
   const name = suggestion.shortName || suggestion.longName || '';
-  const metaParts = [suggestion.exchange, suggestion.region].filter((part): part is string => !!part && part.trim().length > 0);
+  const metaParts = [suggestion.exchange, suggestion.region].filter(
+    (part): part is string => !!part && part.trim().length > 0
+  );
   return {
     value: suggestion.symbol,
     display: name || suggestion.symbol,
@@ -132,7 +141,9 @@ function handleSuggestionSelect(option: SuggestionOption) {
 }
 
 async function submitStockForm() {
-  if (!stockFormRef.value) return;
+  if (!stockFormRef.value) {
+    return;
+  }
   try {
     await stockFormRef.value.validate();
   } catch {
@@ -144,7 +155,11 @@ async function submitStockForm() {
     const response = await analyzeStock({ stockCode: code, analysisType: 'COMPREHENSIVE' });
     stockAnalysisResult.value = response;
     stockForm.stockCode = '';
-    ElMessage.success(`Generated comprehensive analysis for ${response.stockCode}`);
+    ElNotification.success({
+      title: '分析完成',
+      message: '“' + response.stockCode + '”的综合分析已生成',
+      duration: 6000
+    });
   } catch (error) {
     ElMessage.error(extractErrorMessage(error));
   } finally {
@@ -159,19 +174,92 @@ async function submitStockForm() {
   flex-direction: column;
   gap: 16px;
 }
-.form-card { border-radius: 16px; }
-.card-header { display: flex; justify-content: space-between; align-items: center; }
-.card-title { font-weight: 700; font-size: 18px; color: #32475b; }
-.back-btn { font-weight: 500; }
-.analysis-form { margin-bottom: 16px; }
-.section-title { margin: 0 0 12px; font-size: 16px; font-weight: 600; color: #3a8ee6; }
-.analysis-result { background: #f7f9fc; border-radius: 10px; padding: 16px 14px; }
-.analysis-result__meta { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: #3a8ee6; font-weight: 500; }
-.analysis-result__scroll { max-height: 320px; background: #f0f4fa; border-radius: 6px; padding: 8px 10px; }
-.analysis-result pre { margin: 0; font-family: 'Fira Code', Consolas, monospace; white-space: pre-wrap; word-break: break-word; font-size: 15px; color: #222; }
-.stock-autocomplete { width: 100%; }
-.suggestion-option { display: flex; flex-direction: column; line-height: 1.3; padding: 4px 0; }
-.suggestion-symbol { font-weight: 600; color: #1f4e78; }
-.suggestion-name { font-size: 13px; color: #3c4858; }
-.suggestion-meta { font-size: 12px; color: #909399; }
+
+.form-card {
+  border-radius: 16px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-title {
+  font-weight: 700;
+  font-size: 18px;
+  color: #32475b;
+}
+
+.back-btn {
+  font-weight: 500;
+}
+
+.analysis-form {
+  margin-bottom: 16px;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #3a8ee6;
+}
+
+.analysis-result {
+  background: #f7f9fc;
+  border-radius: 10px;
+  padding: 16px 14px;
+}
+
+.analysis-result__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: #3a8ee6;
+  font-weight: 500;
+}
+
+.analysis-result__scroll {
+  max-height: 320px;
+  background: #f0f4fa;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.analysis-result pre {
+  margin: 0;
+  font-family: 'Fira Code', Consolas, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 15px;
+  color: #222;
+}
+
+.stock-autocomplete {
+  width: 100%;
+}
+
+.suggestion-option {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  padding: 4px 0;
+}
+
+.suggestion-symbol {
+  font-weight: 600;
+  color: #1f4e78;
+}
+
+.suggestion-name {
+  font-size: 13px;
+  color: #3c4858;
+}
+
+.suggestion-meta {
+  font-size: 12px;
+  color: #909399;
+}
 </style>

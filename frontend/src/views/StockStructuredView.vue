@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="stock-structured">
     <el-card class="form-card" shadow="hover">
       <template #header>
@@ -7,7 +7,13 @@
           <el-button class="back-btn" text type="primary" @click="goBack">返回</el-button>
         </div>
       </template>
-      <el-form ref="stockFormRef" :model="stockForm" :rules="stockRules" label-position="top" class="analysis-form">
+      <el-form
+        ref="stockFormRef"
+        :model="stockForm"
+        :rules="stockRules"
+        label-position="top"
+        class="analysis-form"
+      >
         <el-form-item label="股票代码" prop="stockCode">
           <el-autocomplete
             v-model="stockForm.stockCode"
@@ -42,8 +48,8 @@
         <template v-else>
           <StockAdvicePanel :data="data" />
           <div class="kline-wrap">
-            <h4 class="section-sub-title">提取的K线</h4>
-            <el-empty v-if="!candles.length" description="无时间序列" />
+            <h4 class="section-sub-title">提取的 K 线</h4>
+            <el-empty v-if="!candles.length" description="暂无时间序列数据" />
             <KLineChart v-else :candles="candles" :height="420" />
           </div>
         </template>
@@ -54,16 +60,19 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElNotification } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
-import { analyzeStock, toExtractedJson, extractTimeSeries, searchStockSymbols } from '../api/stockAnalysis';
-import type { ExtractedJson, SingleStockApiResponse, TimeSeriesCandle, StockSuggestion } from '../types';
+import { analyzeStock, extractTimeSeries, searchStockSymbols, toExtractedJson } from '../api/stockAnalysis';
+import type { ExtractedJson, SingleStockApiResponse, StockSuggestion, TimeSeriesCandle } from '../types';
 import { extractErrorMessage } from '../utils/errors';
 import StockAdvicePanel from '../components/StockAdvicePanel.vue';
 import KLineChart from '../components/KLineChart.vue';
 import { useRouter } from 'vue-router';
 
-interface StockFormModel { stockCode: string }
+interface StockFormModel {
+  stockCode: string;
+}
+
 interface SuggestionOption {
   value: string;
   display: string;
@@ -83,8 +92,12 @@ const searchLoading = ref(false);
 
 const stockRules = reactive<FormRules<StockFormModel>>({
   stockCode: [
-    { required: true, message: 'Please enter a stock code or keyword', trigger: 'blur' },
-    { pattern: /^[A-Za-z0-9.\-]{1,12}$/, message: 'Select a suggestion or enter a valid stock code (letters, numbers, . or -)', trigger: 'blur' }
+    { required: true, message: '请输入股票代码或关键词', trigger: 'blur' },
+    {
+      pattern: /^[A-Za-z0-9.\-]{1,12}$/,
+      message: '请输入有效的股票代码（仅限字母、数字、. 或 -），或从列表中选择',
+      trigger: 'blur'
+    }
   ]
 });
 
@@ -92,7 +105,9 @@ const MIN_QUERY_LENGTH = 2;
 
 function toSuggestionOption(suggestion: StockSuggestion): SuggestionOption {
   const name = suggestion.shortName || suggestion.longName || '';
-  const metaParts = [suggestion.exchange, suggestion.region].filter((part): part is string => !!part && part.trim().length > 0);
+  const metaParts = [suggestion.exchange, suggestion.region].filter(
+    (part): part is string => !!part && part.trim().length > 0
+  );
   return {
     value: suggestion.symbol,
     display: name || suggestion.symbol,
@@ -127,7 +142,9 @@ function handleSuggestionSelect(option: SuggestionOption) {
 }
 
 async function submit() {
-  if (!stockFormRef.value) return;
+  if (!stockFormRef.value) {
+    return;
+  }
   try {
     await stockFormRef.value.validate();
   } catch {
@@ -139,7 +156,12 @@ async function submit() {
     const resp = await analyzeStock({ stockCode: code, analysisType: 'STRUCTURED' });
     data.value = toExtractedJson(resp.analysis as SingleStockApiResponse);
     candles.value = extractTimeSeries(resp.analysis as SingleStockApiResponse);
-    ElMessage.success(`Generated structured analysis for ${code}`);
+    stockForm.stockCode = '';
+    ElNotification.success({
+      title: '分析完成',
+      message: '“' + code + '”的结构化分析已生成',
+      duration: 6000
+    });
   } catch (err) {
     data.value = null;
     candles.value = [];
@@ -151,18 +173,77 @@ async function submit() {
 </script>
 
 <style scoped>
-.stock-structured { display: flex; flex-direction: column; gap: 16px; }
-.form-card { border-radius: 16px; }
-.card-header { display: flex; justify-content: space-between; align-items: center; }
-.card-title { font-weight: 700; font-size: 18px; color: #32475b; }
-.back-btn { font-weight: 500; }
-.analysis-form { margin-bottom: 16px; }
-.section-title { margin: 0 0 12px; font-size: 16px; font-weight: 600; color: #3a8ee6; }
-.section-sub-title { margin: 12px 0; font-size: 14px; font-weight: 600; color: #32475b; }
-.kline-wrap { margin-top: 12px; }
-.stock-autocomplete { width: 100%; }
-.suggestion-option { display: flex; flex-direction: column; line-height: 1.3; padding: 4px 0; }
-.suggestion-symbol { font-weight: 600; color: #1f4e78; }
-.suggestion-name { font-size: 13px; color: #3c4858; }
-.suggestion-meta { font-size: 12px; color: #909399; }
+.stock-structured {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-card {
+  border-radius: 16px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-title {
+  font-weight: 700;
+  font-size: 18px;
+  color: #32475b;
+}
+
+.back-btn {
+  font-weight: 500;
+}
+
+.analysis-form {
+  margin-bottom: 16px;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #3a8ee6;
+}
+
+.section-sub-title {
+  margin: 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #32475b;
+}
+
+.kline-wrap {
+  margin-top: 12px;
+}
+
+.stock-autocomplete {
+  width: 100%;
+}
+
+.suggestion-option {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  padding: 4px 0;
+}
+
+.suggestion-symbol {
+  font-weight: 600;
+  color: #1f4e78;
+}
+
+.suggestion-name {
+  font-size: 13px;
+  color: #3c4858;
+}
+
+.suggestion-meta {
+  font-size: 12px;
+  color: #909399;
+}
 </style>

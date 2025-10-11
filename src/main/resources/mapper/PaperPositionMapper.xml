@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance_analysis.mapper.PaperPositionMapper">
+
+    <resultMap id="PaperPositionMap" type="com.finance_analysis.model.PaperPosition">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="symbol" property="symbol"/>
+        <result column="quantity" property="quantity"/>
+        <result column="average_cost" property="averageCost"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findByUserAndSymbol" resultMap="PaperPositionMap">
+        SELECT id, user_id, symbol, quantity, average_cost, created_at, updated_at
+        FROM paper_positions
+        WHERE user_id = #{userId} AND symbol = #{symbol}
+    </select>
+
+    <select id="findByUser" resultMap="PaperPositionMap">
+        SELECT id, user_id, symbol, quantity, average_cost, created_at, updated_at
+        FROM paper_positions
+        WHERE user_id = #{userId}
+        ORDER BY symbol ASC
+    </select>
+
+    <insert id="insert" parameterType="com.finance_analysis.model.PaperPosition" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO paper_positions (user_id, symbol, quantity, average_cost, created_at, updated_at)
+        VALUES (#{userId}, #{symbol}, #{quantity}, #{averageCost}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="com.finance_analysis.model.PaperPosition">
+        UPDATE paper_positions
+        SET quantity = #{quantity},
+            average_cost = #{averageCost},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM paper_positions WHERE id = #{id}
+    </delete>
+</mapper>

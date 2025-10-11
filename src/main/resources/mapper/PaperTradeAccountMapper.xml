@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance_analysis.mapper.PaperTradeAccountMapper">
+
+    <resultMap id="PaperTradeAccountMap" type="com.finance_analysis.model.PaperTradeAccount">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="cash_balance" property="cashBalance"/>
+        <result column="realized_pnl" property="realizedPnl"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="PaperTradeAccountMap">
+        SELECT id, user_id, cash_balance, realized_pnl, created_at, updated_at
+        FROM paper_trade_account
+        WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.finance_analysis.model.PaperTradeAccount" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO paper_trade_account (user_id, cash_balance, realized_pnl, created_at, updated_at)
+        VALUES (#{userId}, #{cashBalance}, #{realizedPnl}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="updateBalances">
+        UPDATE paper_trade_account
+        SET cash_balance = #{cashBalance},
+            realized_pnl = #{realizedPnl},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+</mapper>

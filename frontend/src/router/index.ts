@@ -49,6 +49,12 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      path: '/paper-trading',
+      name: 'paper-trading',
+      component: () => import('../views/PaperTradingView.vue'),
+      meta: { requiresAuth: true }
+    },
+    {
       path: '/news',
       name: 'news',
       component: () => import('../views/NewsAnalysisView.vue'),

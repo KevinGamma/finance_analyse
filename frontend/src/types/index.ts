@@ -220,6 +220,49 @@ export interface StructuredWithSeriesResult {
   extracted: ExtractedJson;
   candles: TimeSeriesCandle[];
 }
+
+export type PaperOrderSide = "BUY" | "SELL";
+
+export interface PaperOrderPayload {
+  symbol: string;
+  side: PaperOrderSide;
+  quantity: number;
+  interval?: IntradayInterval;
+}
+
+export interface PaperAccountViewDto {
+  cashBalance: number;
+  realizedPnl: number;
+  totalMarketValue: number;
+  totalEquity: number;
+}
+
+export interface PaperPositionViewDto {
+  symbol: string;
+  quantity: number;
+  averageCost: number;
+  marketPrice: number | null;
+  marketValue: number | null;
+  unrealizedPnl: number | null;
+}
+
+export interface PaperOrderViewDto {
+  id: number;
+  symbol: string;
+  side: PaperOrderSide;
+  quantity: number;
+  executedPrice: number;
+  executedValue: number;
+  status: string;
+  executedAt: string;
+}
+
+export interface PaperTradingSummaryDto {
+  account: PaperAccountViewDto;
+  positions: PaperPositionViewDto[];
+  recentOrders: PaperOrderViewDto[];
+  generatedAt: string;
+}
 export type DecisionMode = "OPTION" | "FREE_FORM";
 
 export interface StrategyGameChoice {

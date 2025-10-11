@@ -4,7 +4,7 @@
       <el-col :xs="24" :lg="12">
         <el-card class="form-card" shadow="hover">
           <template #header>
-            <div class="card-title">执行新闻分析</div>
+            <div class="card-title">新闻分析</div>
           </template>
           <el-form
             ref="newsFormRef"
@@ -22,13 +22,13 @@
               />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="newsLoading" @click="submitNewsForm">分析新闻</el-button>
+              <el-button type="primary" :loading="newsLoading" @click="submitNewsForm">生成分析</el-button>
             </el-form-item>
           </el-form>
           <el-divider />
           <section>
             <h3 class="section-title">最新分析结果</h3>
-            <el-empty v-if="!newsAnalysisResult" description="提交关键词后将显示分析结果" />
+            <el-empty v-if="!newsAnalysisResult" description="提交关键词后将显示分析报告" />
             <div v-else class="analysis-result">
               <p class="analysis-result__meta">
                 <strong>{{ newsAnalysisResult.keyword }}</strong>
@@ -44,7 +44,7 @@
       <el-col :xs="24" :lg="12">
         <el-card class="history-card" shadow="hover">
           <template #header>
-            <div class="card-title">近期新闻分析</div>
+            <div class="card-title">历史新闻分析</div>
           </template>
           <el-table
             v-if="newsHistory.length"
@@ -54,18 +54,18 @@
             height="520"
           >
             <el-table-column prop="keyword" label="关键词" width="200" />
-            <el-table-column label="生成时间" width="200">
+            <el-table-column label="请求时间" width="200">
               <template #default="scope">
                 {{ formatDate(scope.row.requestedAt) }}
               </template>
             </el-table-column>
-            <el-table-column label="详情" min-width="180" align="center">
+            <el-table-column label="操作" min-width="180" align="center">
               <template #default="scope">
                 <el-button type="primary" link @click="openNewsDetail(scope.row)">查看详情</el-button>
               </template>
             </el-table-column>
           </el-table>
-          <el-empty v-else description="暂无新闻历史" />
+          <el-empty v-else description="暂无历史记录" />
         </el-card>
       </el-col>
     </el-row>
@@ -73,7 +73,7 @@
     <el-dialog v-model="newsDetailDialogVisible" width="60%" :show-close="false" @close="handleNewsDetailClose">
       <template #header>
         <div class="dialog-header">
-          <span>新闻洞察：{{ selectedNewsHistory?.keyword }}</span>
+          <span>新闻详情：{{ selectedNewsHistory?.keyword }}</span>
           <el-button text type="primary" @click="handleNewsDetailClose">关闭</el-button>
         </div>
       </template>
@@ -87,7 +87,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElNotification } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 
 import { analyzeNews, fetchNewsHistory } from '../api/newsAnalysis';
@@ -123,7 +123,11 @@ async function submitNewsForm() {
     const response = await analyzeNews(payload);
     newsAnalysisResult.value = response;
     newsForm.keyword = '';
-    ElMessage.success(`已生成关于“${response.keyword}”的新闻分析`);
+    ElNotification.success({
+      title: '分析完成',
+      message: '“' + response.keyword + '”的新闻分析已生成',
+      duration: 6000
+    });
     await refreshNewsHistory();
   } catch (error) {
     ElMessage.error(extractErrorMessage(error));

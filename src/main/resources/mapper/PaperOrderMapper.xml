@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance_analysis.mapper.PaperOrderMapper">
+
+    <resultMap id="PaperOrderMap" type="com.finance_analysis.model.PaperOrder">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="symbol" property="symbol"/>
+        <result column="side" property="side"/>
+        <result column="quantity" property="quantity"/>
+        <result column="executed_price" property="executedPrice"/>
+        <result column="executed_value" property="executedValue"/>
+        <result column="status" property="status"/>
+        <result column="executed_at" property="executedAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.finance_analysis.model.PaperOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO paper_orders (user_id, symbol, side, quantity, executed_price, executed_value, status, executed_at, created_at, updated_at)
+        VALUES (#{userId}, #{symbol}, #{side}, #{quantity}, #{executedPrice}, #{executedValue}, #{status}, #{executedAt}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="findRecentByUser" resultMap="PaperOrderMap">
+        SELECT id, user_id, symbol, side, quantity, executed_price, executed_value, status, executed_at, created_at, updated_at
+        FROM paper_orders
+        WHERE user_id = #{userId}
+        ORDER BY executed_at DESC
+        LIMIT #{limit}
+    </select>
+</mapper>
