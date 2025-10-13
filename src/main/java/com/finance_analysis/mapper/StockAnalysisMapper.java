@@ -12,5 +12,5 @@ public interface StockAnalysisMapper {
 
     void insert(StockAnalysisRecord record);
 
-    List<StockAnalysisRecord> findRecent(@Param("limit") int limit);
+    List<StockAnalysisRecord> findRecent(@Param("userId") Long userId, @Param("limit") int limit);
 }

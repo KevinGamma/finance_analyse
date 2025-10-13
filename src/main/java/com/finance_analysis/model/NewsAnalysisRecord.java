@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 public class NewsAnalysisRecord {
 
     private Long id;
+    private Long userId;
     private String keyword;
     private String rawResponse;
     private LocalDateTime requestedAt;
@@ -15,6 +16,14 @@ public class NewsAnalysisRecord {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public String getKeyword() {

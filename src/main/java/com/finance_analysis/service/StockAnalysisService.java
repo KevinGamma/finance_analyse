@@ -64,16 +64,16 @@ public class StockAnalysisService {
         this.properties = properties;
     }
 
-    public StockAnalysisResponse analyzeStockCode(String stockCode, String analysisType) {
+    public StockAnalysisResponse analyzeStockCode(String stockCode, String analysisType, Long userId) {
         String normalizedType = normalizeType(analysisType);
         if (TYPE_STRUCTURED.equals(normalizedType)) {
-            return performStructuredAnalysis(stockCode);
+            return performStructuredAnalysis(stockCode, userId);
         }
-        return performComprehensiveAnalysis(stockCode);
+        return performComprehensiveAnalysis(stockCode, userId);
     }
 
-    public List<StockAnalysisResponse> fetchRecentHistory() {
-        return stockAnalysisMapper.findRecent(DEFAULT_HISTORY_LIMIT)
+    public List<StockAnalysisResponse> fetchRecentHistory(Long userId) {
+        return stockAnalysisMapper.findRecent(userId, DEFAULT_HISTORY_LIMIT)
                 .stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
@@ -108,7 +108,7 @@ public class StockAnalysisService {
         }
     }
 
-    private StockAnalysisResponse performComprehensiveAnalysis(String stockCode) {
+    private StockAnalysisResponse performComprehensiveAnalysis(String stockCode, Long userId) {
         URI webhookUrl = properties.getComprehensiveUrl();
         if (webhookUrl == null) {
             throw new AnalysisException("Comprehensive n8n webhook URL is not configured");
@@ -116,10 +116,10 @@ public class StockAnalysisService {
         Map<String, Object> payload = buildPayload(stockCode);
         log.info("Forwarding stock code '{}' to comprehensive n8n webhook {}", stockCode, webhookUrl);
         String rawResponse = invokeN8nWebhook(webhookUrl, payload, stockCode);
-        return persistAnalysis(stockCode, TYPE_COMPREHENSIVE, rawResponse);
+        return persistAnalysis(stockCode, TYPE_COMPREHENSIVE, rawResponse, userId);
     }
 
-    private StockAnalysisResponse performStructuredAnalysis(String stockCode) {
+    private StockAnalysisResponse performStructuredAnalysis(String stockCode, Long userId) {
         URI webhookUrl = properties.getStructuredUrl();
         if (webhookUrl == null) {
             throw new AnalysisException("Structured n8n webhook URL is not configured");
@@ -127,10 +127,10 @@ public class StockAnalysisService {
         Map<String, Object> payload = buildPayload(stockCode);
         log.info("Forwarding stock code '{}' to structured n8n webhook {}", stockCode, webhookUrl);
         String rawResponse = invokeN8nWebhook(webhookUrl, payload, stockCode);
-        return persistAnalysis(stockCode, TYPE_STRUCTURED, rawResponse);
+        return persistAnalysis(stockCode, TYPE_STRUCTURED, rawResponse, userId);
     }
 
-    private StockAnalysisResponse persistAnalysis(String stockCode, String analysisType, String rawResponse) {
+    private StockAnalysisResponse persistAnalysis(String stockCode, String analysisType, String rawResponse, Long userId) {
         JsonNode analysisNode;
         String persistedResponse = rawResponse;
         try {
@@ -144,6 +144,7 @@ public class StockAnalysisService {
         }
 
         StockAnalysisRecord record = new StockAnalysisRecord();
+        record.setUserId(userId);
         record.setStockCode(stockCode);
         record.setAnalysisType(analysisType);
         record.setRawResponse(persistedResponse);

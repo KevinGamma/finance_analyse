@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.finance_analysis.dto.NewsAnalysisRequest;
 import com.finance_analysis.dto.NewsAnalysisResponse;
+import com.finance_analysis.dto.UserDto;
 import com.finance_analysis.service.AuthService;
 import com.finance_analysis.service.NewsAnalysisService;
 
@@ -33,13 +34,13 @@ public class NewsAnalysisController {
     @PostMapping("/analysis")
     public NewsAnalysisResponse analyze(@Valid @RequestBody NewsAnalysisRequest request,
                                         @RequestHeader(value = "Authorization", required = false) String authorization) {
-        authService.requireUser(authorization);
-        return newsAnalysisService.analyzeKeyword(request.getKeyword());
+        UserDto user = authService.requireUser(authorization);
+        return newsAnalysisService.analyzeKeyword(request.getKeyword(), user.getId());
     }
 
     @GetMapping("/history")
     public List<NewsAnalysisResponse> history(@RequestHeader(value = "Authorization", required = false) String authorization) {
-        authService.requireUser(authorization);
-        return newsAnalysisService.fetchRecentHistory();
+        UserDto user = authService.requireUser(authorization);
+        return newsAnalysisService.fetchRecentHistory(user.getId());
     }
 }

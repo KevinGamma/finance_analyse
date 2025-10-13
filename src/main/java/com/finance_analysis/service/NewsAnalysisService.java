@@ -61,7 +61,7 @@ public class NewsAnalysisService {
         this.properties = properties;
     }
 
-    public NewsAnalysisResponse analyzeKeyword(String keyword) {
+    public NewsAnalysisResponse analyzeKeyword(String keyword, Long userId) {
         if (properties.getN8nUrl() == null) {
             throw new AnalysisException("News analysis n8n webhook URL is not configured");
         }
@@ -87,6 +87,7 @@ public class NewsAnalysisService {
         }
 
         NewsAnalysisRecord record = new NewsAnalysisRecord();
+        record.setUserId(userId);
         record.setKeyword(normalizedKeyword);
         record.setRawResponse(rawResponse);
         record.setRequestedAt(LocalDateTime.now());
@@ -95,8 +96,8 @@ public class NewsAnalysisService {
         return new NewsAnalysisResponse(record.getId(), normalizedKeyword, analysisNode, record.getRequestedAt());
     }
 
-    public List<NewsAnalysisResponse> fetchRecentHistory() {
-        return newsAnalysisMapper.findRecent(DEFAULT_HISTORY_LIMIT)
+    public List<NewsAnalysisResponse> fetchRecentHistory(Long userId) {
+        return newsAnalysisMapper.findRecent(userId, DEFAULT_HISTORY_LIMIT)
                 .stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
@@ -127,7 +128,7 @@ public class NewsAnalysisService {
             return true;
         }
         String body = ex.getResponseBodyAsString();
-        return body.toLowerCase().contains("not registered for post");
+        return body != null && body.toLowerCase().contains("not registered for post");
     }
 
     private String executePost(Map<String, Object> payload) {

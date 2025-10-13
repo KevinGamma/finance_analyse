@@ -12,5 +12,5 @@ public interface NewsAnalysisMapper {
 
     void insert(NewsAnalysisRecord record);
 
-    List<NewsAnalysisRecord> findRecent(@Param("limit") int limit);
+    List<NewsAnalysisRecord> findRecent(@Param("userId") Long userId, @Param("limit") int limit);
 }

@@ -17,6 +17,7 @@ import com.finance_analysis.dto.IntradayTimeSeriesResponse;
 import com.finance_analysis.dto.StockAnalysisRequest;
 import com.finance_analysis.dto.StockAnalysisResponse;
 import com.finance_analysis.dto.StockSuggestion;
+import com.finance_analysis.dto.UserDto;
 import com.finance_analysis.service.AuthService;
 import com.finance_analysis.service.IntradayMarketDataService;
 import com.finance_analysis.service.StockAnalysisService;
@@ -47,15 +48,15 @@ public class StockAnalysisController {
     @PostMapping("/analysis")
     public StockAnalysisResponse analyze(@Valid @RequestBody StockAnalysisRequest request,
                                          @RequestHeader(value = "Authorization", required = false) String authorization) {
-        authService.requireUser(authorization);
+        UserDto user = authService.requireUser(authorization);
         String stockCode = request.getStockCode().toUpperCase();
-        return stockAnalysisService.analyzeStockCode(stockCode, request.getAnalysisType());
+        return stockAnalysisService.analyzeStockCode(stockCode, request.getAnalysisType(), user.getId());
     }
 
     @GetMapping("/history")
     public List<StockAnalysisResponse> history(@RequestHeader(value = "Authorization", required = false) String authorization) {
-        authService.requireUser(authorization);
-        return stockAnalysisService.fetchRecentHistory();
+        UserDto user = authService.requireUser(authorization);
+        return stockAnalysisService.fetchRecentHistory(user.getId());
     }
 
     @GetMapping(value = "/analyze", produces = MediaType.APPLICATION_JSON_VALUE)

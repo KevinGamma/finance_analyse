@@ -4,6 +4,7 @@
 
     <resultMap id="StockAnalysisRecordMap" type="com.finance_analysis.model.StockAnalysisRecord">
         <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
         <result column="stock_code" property="stockCode"/>
         <result column="analysis_type" property="analysisType"/>
         <result column="raw_response" property="rawResponse"/>
@@ -11,13 +12,14 @@
     </resultMap>
 
     <insert id="insert" parameterType="com.finance_analysis.model.StockAnalysisRecord" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO stock_analyse (stock_code, analysis_type, raw_response, requested_at)
-        VALUES (#{stockCode}, #{analysisType}, #{rawResponse}, #{requestedAt})
+        INSERT INTO stock_analyse (user_id, stock_code, analysis_type, raw_response, requested_at)
+        VALUES (#{userId}, #{stockCode}, #{analysisType}, #{rawResponse}, #{requestedAt})
     </insert>
 
     <select id="findRecent" resultMap="StockAnalysisRecordMap">
-        SELECT id, stock_code, analysis_type, raw_response, requested_at
+        SELECT id, user_id, stock_code, analysis_type, raw_response, requested_at
         FROM stock_analyse
+        WHERE user_id = #{userId}
         ORDER BY requested_at DESC
         LIMIT #{limit}
     </select>
