@@ -1,0 +1,358 @@
+/* 液态玻璃效果增强样式 - iOS 16+ 级别 */
+
+/* 为所有彩色按钮添加 iOS 16+ 级别液态玻璃效果 */
+.el-button--success,
+.el-button--warning,
+.el-button--danger,
+.el-button--cyan,
+.el-button--teal,
+.el-button--lime,
+.el-button--orange,
+.el-button--pink,
+.el-button--purple,
+.el-button--indigo {
+  box-shadow: 0 4px 16px var(--button-shadow-color, rgba(102, 126, 234, 0.35)),
+              0 2px 8px var(--button-shadow-color, rgba(102, 126, 234, 0.25)),
+              0 1px 4px var(--button-shadow-color, rgba(102, 126, 234, 0.15)),
+              0 0 0 1px rgba(255, 255, 255, 0.3) inset,
+              0 1px 2px 0 rgba(255, 255, 255, 0.5) inset !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+.el-button--success:hover,
+.el-button--warning:hover,
+.el-button--danger:hover,
+.el-button--cyan:hover,
+.el-button--teal:hover,
+.el-button--lime:hover,
+.el-button--orange:hover,
+.el-button--pink:hover,
+.el-button--purple:hover,
+.el-button--indigo:hover {
+  transform: translateY(-4px) scale(1.03) !important;
+  box-shadow: 0 12px 32px var(--button-shadow-color, rgba(102, 126, 234, 0.5)),
+              0 6px 16px var(--button-shadow-color, rgba(102, 126, 234, 0.35)),
+              0 3px 8px var(--button-shadow-color, rgba(102, 126, 234, 0.25)),
+              0 0 0 1.5px rgba(255, 255, 255, 0.4) inset,
+              0 2px 4px 0 rgba(255, 255, 255, 0.6) inset,
+              0 0 40px 0 var(--button-shadow-color, rgba(102, 126, 234, 0.3)) !important;
+  filter: brightness(115%) saturate(120%);
+}
+
+/* 输入框 iOS 16+ 级别液态玻璃效果 */
+.el-input__wrapper {
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(40px) saturate(280%) contrast(110%) brightness(105%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(280%) contrast(110%) brightness(105%) !important;
+  box-shadow: 0 2px 12px rgba(31, 38, 135, 0.06),
+              0 1px 6px rgba(31, 38, 135, 0.04),
+              0 0 0 1px rgba(255, 255, 255, 0.4) inset,
+              0 1px 2px 0 rgba(255, 255, 255, 0.6) inset !important;
+  border: 1px solid rgba(102, 126, 234, 0.15) !important;
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.el-input__wrapper:hover {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(50px) saturate(300%) contrast(112%) brightness(106%) !important;
+  -webkit-backdrop-filter: blur(50px) saturate(300%) contrast(112%) brightness(106%) !important;
+  border-color: rgba(102, 126, 234, 0.3) !important;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.12),
+              0 2px 8px rgba(102, 126, 234, 0.08),
+              0 0 0 1px rgba(255, 255, 255, 0.5) inset,
+              0 1px 2px 0 rgba(255, 255, 255, 0.7) inset !important;
+  transform: translateY(-1px);
+}
+
+.el-input__wrapper.is-focus {
+  background: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(60px) saturate(300%) contrast(115%) brightness(108%) !important;
+  -webkit-backdrop-filter: blur(60px) saturate(300%) contrast(115%) brightness(108%) !important;
+  border-color: #667eea !important;
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2),
+              0 4px 12px rgba(102, 126, 234, 0.15),
+              0 2px 6px rgba(102, 126, 234, 0.1),
+              0 0 0 2px rgba(255, 255, 255, 0.6) inset,
+              0 2px 4px 0 rgba(255, 255, 255, 0.8) inset,
+              0 0 32px rgba(102, 126, 234, 0.15) !important;
+  transform: translateY(-2px) scale(1.005);
+}
+
+/* 选择器下拉 iOS 16+ 级别液态玻璃效果 */
+.el-select-dropdown {
+  border-radius: 24px !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  background: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(50px) saturate(280%) contrast(110%) brightness(105%) !important;
+  -webkit-backdrop-filter: blur(50px) saturate(280%) contrast(110%) brightness(105%) !important;
+  box-shadow: 0 16px 56px rgba(31, 38, 135, 0.18),
+              0 8px 28px rgba(31, 38, 135, 0.12),
+              0 4px 14px rgba(31, 38, 135, 0.08),
+              0 0 0 1px rgba(255, 255, 255, 0.6) inset,
+              0 2px 4px 0 rgba(255, 255, 255, 0.8) inset !important;
+  padding: 12px !important;
+}
+
+.el-select-dropdown__item {
+  border-radius: 14px !important;
+  margin: 6px 0 !important;
+  padding: 12px 18px !important;
+  font-weight: 500 !important;
+  transition: all 0.3s ease !important;
+  backdrop-filter: blur(8px);
+}
+
+.el-select-dropdown__item:hover {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%) !important;
+  color: #667eea !important;
+  transform: translateX(4px) scale(1.02);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+}
+
+.el-select-dropdown__item.selected {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  color: white !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* 对话框 iOS 16+ 级别液态玻璃效果 */
+.el-dialog {
+  border-radius: 32px !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(60px) saturate(300%) contrast(115%) brightness(108%) !important;
+  -webkit-backdrop-filter: blur(60px) saturate(300%) contrast(115%) brightness(108%) !important;
+  box-shadow: 0 24px 80px rgba(31, 38, 135, 0.25),
+              0 12px 40px rgba(31, 38, 135, 0.18),
+              0 6px 20px rgba(31, 38, 135, 0.12),
+              0 0 0 1.5px rgba(255, 255, 255, 0.6) inset,
+              0 2px 4px 0 rgba(255, 255, 255, 0.9) inset !important;
+  overflow: hidden;
+}
+
+.el-dialog__header {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
+  backdrop-filter: blur(12px);
+  padding: 24px 32px !important;
+  border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+.el-dialog__body {
+  padding: 32px !important;
+}
+
+.el-dialog__footer {
+  padding: 20px 32px 32px !important;
+  background: linear-gradient(180deg, transparent 0%, rgba(102, 126, 234, 0.03) 100%);
+}
+
+/* 表格 iOS 16+ 级别液态玻璃效果 */
+.el-table {
+  border-radius: 24px !important;
+  background: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(50px) saturate(280%) contrast(110%) brightness(105%) !important;
+  -webkit-backdrop-filter: blur(50px) saturate(280%) contrast(110%) brightness(105%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.12),
+              0 4px 16px rgba(31, 38, 135, 0.08),
+              0 2px 8px rgba(31, 38, 135, 0.05),
+              0 0 0 1px rgba(255, 255, 255, 0.5) inset,
+              0 1px 2px 0 rgba(255, 255, 255, 0.7) inset !important;
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.12) 0%, rgba(118, 75, 162, 0.12) 100%) !important;
+  backdrop-filter: blur(12px);
+  color: #667eea !important;
+  font-weight: 700 !important;
+  border-bottom: 2px solid rgba(102, 126, 234, 0.15) !important;
+}
+
+.el-table tr {
+  background: transparent !important;
+  transition: all 0.3s ease;
+}
+
+.el-table tbody tr:hover {
+  background: rgba(102, 126, 234, 0.05) !important;
+  transform: scale(1.01);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.08);
+}
+
+.el-table td.el-table__cell {
+  border-bottom: 1px solid rgba(102, 126, 234, 0.05) !important;
+  backdrop-filter: blur(8px);
+}
+
+/* 标签 iOS 16+ 级别液态玻璃效果 */
+.el-tag {
+  border-radius: 12px !important;
+  padding: 8px 16px !important;
+  font-weight: 600 !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  backdrop-filter: blur(30px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+  box-shadow: 0 2px 8px rgba(31, 38, 135, 0.1),
+              0 1px 4px rgba(31, 38, 135, 0.06),
+              0 0 0 1px rgba(255, 255, 255, 0.4) inset,
+              0 1px 2px 0 rgba(255, 255, 255, 0.6) inset !important;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.el-tag:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12),
+              0 0 0 1.5px rgba(255, 255, 255, 0.4) inset !important;
+  filter: brightness(1.1);
+}
+
+/* 进度条液态玻璃效果 */
+.el-progress {
+  backdrop-filter: blur(8px);
+}
+
+.el-progress-bar__outer {
+  background: rgba(102, 126, 234, 0.1) !important;
+  backdrop-filter: blur(8px);
+  border-radius: 100px !important;
+  border: 1px solid rgba(102, 126, 234, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) inset;
+}
+
+.el-progress-bar__inner {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%) !important;
+  box-shadow: 0 2px 12px rgba(102, 126, 234, 0.4),
+              0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+  border-radius: 100px !important;
+}
+
+/* 工具提示液态玻璃效果 */
+.el-tooltip__popper {
+  background: rgba(45, 55, 72, 0.95) !important;
+  backdrop-filter: blur(16px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25),
+              0 0 0 1px rgba(255, 255, 255, 0.1) inset !important;
+  border-radius: 12px !important;
+}
+
+/* 通知液态玻璃效果 */
+.el-notification {
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  box-shadow: 0 12px 48px rgba(102, 126, 234, 0.2),
+              0 0 0 1px rgba(255, 255, 255, 0.5) inset !important;
+  overflow: hidden;
+}
+
+.el-notification::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+
+/* 消息提示液态玻璃效果 */
+.el-message {
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2),
+              0 0 0 1px rgba(255, 255, 255, 0.6) inset !important;
+  padding: 16px 20px !important;
+}
+
+/* 分页器液态玻璃效果 */
+.el-pagination {
+  backdrop-filter: blur(8px);
+}
+
+.el-pagination button,
+.el-pager li {
+  background: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(102, 126, 234, 0.1) !important;
+  transition: all 0.3s ease !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.el-pagination button:hover,
+.el-pager li:hover {
+  background: rgba(255, 255, 255, 0.9) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.el-pager li.is-active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  color: white !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4),
+              0 0 0 1px rgba(255, 255, 255, 0.3) inset !important;
+}
+
+/* 面包屑液态玻璃效果 */
+.el-breadcrumb {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(12px);
+  padding: 12px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+/* 步骤条液态玻璃效果 */
+.el-steps {
+  backdrop-filter: blur(8px);
+}
+
+.el-step__head {
+  backdrop-filter: blur(8px);
+}
+
+.el-step__title {
+  font-weight: 600 !important;
+}
+
+/* 时间轴液态玻璃效果 */
+.el-timeline-item__node {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3),
+              0 0 0 3px rgba(255, 255, 255, 0.5),
+              0 0 0 6px rgba(102, 126, 234, 0.1) !important;
+}
+
+/* 树形控件液态玻璃效果 */
+.el-tree {
+  background: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-radius: 16px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.08);
+}
+
+.el-tree-node:hover {
+  background: rgba(102, 126, 234, 0.05) !important;
+  border-radius: 10px;
+}
+
+.el-tree-node.is-current {
+  background: rgba(102, 126, 234, 0.1) !important;
+  border-radius: 10px;
+}

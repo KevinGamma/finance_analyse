@@ -48,30 +48,84 @@ const handle退出登录 = () => {
 <style scoped>
 .app-shell {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e3e9f6 100%);
+  background: linear-gradient(135deg, 
+    #667eea 0%, 
+    #764ba2 25%, 
+    #f43f5e 50%, 
+    #f97316 75%, 
+    #eab308 100%);
+  background-size: 400% 400%;
+  animation: gradientShift 300s ease infinite;
+  position: relative;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.app-shell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(244, 63, 94, 0.2), transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(249, 115, 22, 0.2), transparent 50%),
+    radial-gradient(circle at 50% 20%, rgba(102, 126, 234, 0.2), transparent 50%);
+  pointer-events: none;
+  animation: floatBubbles 180s ease-in-out infinite;
+}
+
+@keyframes floatBubbles {
+  0%, 100% { 
+    background-position: 20% 50%, 80% 80%, 50% 20%;
+  }
+  50% { 
+    background-position: 30% 60%, 70% 70%, 60% 30%;
+  }
 }
 
 .app-header {
-  background: linear-gradient(90deg, #1f2d3d 60%, #32475b 100%);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: #2d3748;
   display: flex;
   align-items: center;
-  box-shadow: 0 2px 8px rgba(31, 45, 61, 0.15);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
   padding: 0 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  position: relative;
+  z-index: 100;
 }
 
 .app-header__content {
   display: flex;
   align-items: center;
   width: 100%;
-  gap: 16px;
+  gap: 24px;
+  height: 60px;
 }
 
 .brand {
-  font-size: 20px;
-  font-weight: 700;
-  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   text-decoration: none;
+  letter-spacing: -0.5px;
+  transition: all 0.3s ease;
+}
+
+.brand:hover {
+  transform: scale(1.05);
+  filter: brightness(1.1);
 }
 
 .spacer {
@@ -80,64 +134,123 @@ const handle退出登录 = () => {
 
 .nav-links {
   display: flex;
-  gap: 16px;
+  gap: 8px;
 }
 
 .nav-link {
-  color: rgba(255, 255, 255, 0.85);
+  color: #4a5568;
   text-decoration: none;
   font-weight: 600;
-  letter-spacing: 0.3px;
-  transition: opacity 0.2s;
+  font-size: 15px;
+  letter-spacing: -0.2px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
 }
 
 .nav-link:hover {
-  opacity: 1;
+  color: #667eea;
+  background: rgba(102, 126, 234, 0.08);
+  transform: translateY(-1px);
 }
 
 .nav-link.active {
-  color: #ffffff;
-  border-bottom: 2px solid #fff;
-  padding-bottom: 2px;
+  color: #fff;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
 
 .nav-divider {
   height: 24px;
   margin: 0 12px;
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: rgba(74, 85, 104, 0.2);
 }
 
 .user-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: rgba(255, 255, 255, 0.85);
+  gap: 12px;
+  color: #4a5568;
+  padding: 6px 12px;
+  background: rgba(102, 126, 234, 0.05);
+  border-radius: 10px;
 }
 
 .user-name {
   font-weight: 600;
+  font-size: 14px;
+  color: #2d3748;
 }
 
 .app-main {
-  padding: 32px 12px;
+  padding: 40px 20px;
   max-width: 1400px;
   margin: 0 auto;
   width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .el-button.is-link {
-  color: #ffd56b;
+  color: white;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.25) 100%);
+  font-weight: 600;
+  transition: all 0.3s ease;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.el-button.is-link:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.35) 100%);
+  color: white;
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateX(2px);
 }
 
 @media (max-width: 900px) {
   .app-header {
     padding: 0 16px;
   }
-  .nav-links {
+  
+  .app-header__content {
     gap: 12px;
   }
+  
+  .brand {
+    font-size: 18px;
+  }
+  
+  .nav-links {
+    gap: 4px;
+  }
+  
+  .nav-link {
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+  
   .app-main {
-    padding: 24px 8px;
+    padding: 24px 12px;
+  }
+  
+  .user-meta {
+    padding: 4px 8px;
+  }
+  
+  .user-name {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 600px) {
+  .nav-links {
+    display: none;
+  }
+  
+  .brand {
+    font-size: 16px;
   }
 }
 </style>
