@@ -1,5 +1,8 @@
 ﻿<template>
   <div class="paper-trading-page">
+    <div class="page-actions">
+      <el-button class="back-btn" type="primary" text @click="goBack">返回</el-button>
+    </div>
     <el-row :gutter="20">
       <el-col :xs="24" :lg="12">
         <el-card class="order-card" shadow="hover">
@@ -39,12 +42,23 @@
             <el-form-item label="交易数量">
               <el-input-number
                 v-model="orderForm.quantity"
-                :min="1"
+                :min="orderQuantityMin"
+                :max="orderQuantityMax"
                 :step="100"
                 :disabled="orderSubmitting"
                 controls-position="right"
                 class="quantity-input"
               />
+              <div
+                v-if="orderForm.side === 'SELL' && availableHoldings > 0"
+                class="sell-quick-actions"
+              >
+                <span class="quick-actions-label">快捷数量：</span>
+                <el-button size="small" plain @click="applySellQuantity('ALL')">全仓</el-button>
+                <el-button size="small" plain @click="applySellQuantity(0.5)">1/2</el-button>
+                <el-button size="small" plain @click="applySellQuantity(1 / 3)">1/3</el-button>
+                <el-button size="small" plain @click="applySellQuantity(0.25)">1/4</el-button>
+              </div>
             </el-form-item>
             <el-form-item label="行情时间维度">
               <el-select v-model="orderForm.interval" placeholder="选择行情间隔" style="width: 180px">
@@ -102,6 +116,10 @@
             border
             height="420"
             empty-text="暂无持仓"
+            highlight-current-row
+            row-key="symbol"
+            :current-row-key="selectedPositionSymbol"
+            @row-click="handlePositionClick"
           >
             <el-table-column prop="symbol" label="股票" width="120" />
             <el-table-column prop="quantity" label="持仓股数" width="120" />
@@ -164,8 +182,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { ElMessage, ElNotification } from 'element-plus';
+import { useRouter } from 'vue-router';
 
 import { fetchPaperTradingSummary, placePaperOrder } from '../api/paperTrading';
 import { searchStockSymbols } from '../api/stockAnalysis';
@@ -180,6 +199,9 @@ interface SuggestionOption {
   source: StockSuggestion;
 }
 
+const router = useRouter();
+const goBack = () => router.push({ name: 'stocks-home' });
+
 const intervals = [
   { label: '1 分钟', value: '1min' },
   { label: '5 分钟', value: '5min' },
@@ -192,12 +214,52 @@ const summary = ref<PaperTradingSummaryDto | null>(null);
 const summaryLoading = ref(false);
 const orderSubmitting = ref(false);
 const searchLoading = ref(false);
+const selectedPositionSymbol = ref<string | null>(null);
 
 const orderForm = reactive<PaperOrderPayload>({
   symbol: '',
   side: 'BUY',
   quantity: 100,
   interval: '5min'
+});
+
+
+type PaperPosition = PaperTradingSummaryDto['positions'][number];
+
+const normalizedSymbol = computed(() => orderForm.symbol.trim().toUpperCase());
+
+const matchedPosition = computed<PaperPosition | null>(() => {
+  if (!summary.value) {
+    return null;
+  }
+  const symbol = normalizedSymbol.value;
+  if (!symbol) {
+    return null;
+  }
+  return summary.value.positions.find((position) => position.symbol.toUpperCase() === symbol) ?? null;
+});
+
+const sellableQuantity = computed(() => {
+  if (orderForm.side !== 'SELL') {
+    return Number.MAX_SAFE_INTEGER;
+  }
+  return matchedPosition.value?.quantity ?? 0;
+});
+
+const availableHoldings = computed(() => matchedPosition.value?.quantity ?? 0);
+
+const orderQuantityMin = computed(() => {
+  if (orderForm.side !== 'SELL') {
+    return 1;
+  }
+  return sellableQuantity.value === 0 ? 0 : 1;
+});
+
+const orderQuantityMax = computed(() => {
+  if (orderForm.side !== 'SELL') {
+    return Number.MAX_SAFE_INTEGER;
+  }
+  return Math.max(0, sellableQuantity.value);
 });
 
 const MIN_QUERY_LENGTH = 2;
@@ -223,6 +285,59 @@ function formatNullableCurrency(value: number | null) {
   return formatCurrency(value);
 }
 
+function clampSellQuantity() {
+  if (orderForm.side !== 'SELL') {
+    if (orderForm.quantity < 1) {
+      orderForm.quantity = 1;
+    }
+    return;
+  }
+  const limit = sellableQuantity.value;
+  if (limit <= 0) {
+    orderForm.quantity = 0;
+    return;
+  }
+  if (orderForm.quantity > limit) {
+    orderForm.quantity = limit;
+  } else if (orderForm.quantity < 1) {
+    orderForm.quantity = 1;
+  }
+}
+
+watch(
+  () => [orderForm.side, normalizedSymbol.value, sellableQuantity.value],
+  () => {
+    clampSellQuantity();
+  },
+  { immediate: true }
+);
+
+watch(summary, (value) => {
+  if (!value) {
+    selectedPositionSymbol.value = null;
+    return;
+  }
+  if (selectedPositionSymbol.value) {
+    const exists = value.positions.some((position) => position.symbol === selectedPositionSymbol.value);
+    if (!exists) {
+      selectedPositionSymbol.value = null;
+    }
+  }
+});
+
+watch(normalizedSymbol, (symbol) => {
+  if (!summary.value) {
+    selectedPositionSymbol.value = null;
+    return;
+  }
+  if (!symbol) {
+    selectedPositionSymbol.value = null;
+    return;
+  }
+  const matched = summary.value.positions.find((position) => position.symbol.toUpperCase() === symbol);
+  selectedPositionSymbol.value = matched ? matched.symbol : null;
+});
+
 async function refreshSummary() {
   summaryLoading.value = true;
   try {
@@ -236,11 +351,23 @@ async function refreshSummary() {
 
 async function submitOrder() {
   if (!orderForm.symbol.trim()) {
-    ElMessage.warning('请先输入股票代码');
+    ElMessage.warning('���������Ʊ����');
     return;
   }
+  if (orderForm.side === 'SELL') {
+    const holdings = matchedPosition.value?.quantity ?? 0;
+    if (holdings <= 0) {
+      ElMessage.warning('当前无可用持仓数量');
+      return;
+    }
+    if (orderForm.quantity > holdings) {
+      orderForm.quantity = holdings;
+      ElMessage.warning('卖出数量已调整为持仓上限');
+      return;
+    }
+  }
   if (orderForm.quantity <= 0) {
-    ElMessage.warning('交易数量必须大于 0');
+    ElMessage.warning('��������������� 0');
     return;
   }
   orderSubmitting.value = true;
@@ -252,8 +379,8 @@ async function submitOrder() {
       interval: orderForm.interval
     });
     ElNotification.success({
-      title: '模拟下单成功',
-      message: `已${orderForm.side === 'BUY' ? '买入' : '卖出'} ${orderForm.quantity} 股 ${orderForm.symbol.toUpperCase()}`,
+      title: 'ģ���µ��ɹ�',
+      message: `��${orderForm.side === 'BUY' ? '����' : '����'} ${orderForm.quantity} �� ${orderForm.symbol.toUpperCase()}`,
       duration: 5000
     });
   } catch (error) {
@@ -295,6 +422,28 @@ function handleSuggestionSelect(option: SuggestionOption) {
   orderForm.symbol = option.value;
 }
 
+
+function handlePositionClick(row: PaperPosition) {
+  selectedPositionSymbol.value = row.symbol;
+  orderForm.symbol = row.symbol;
+  if (orderForm.side === 'SELL' && orderForm.quantity > row.quantity) {
+    orderForm.quantity = row.quantity;
+  }
+}
+
+function applySellQuantity(fraction: number | 'ALL') {
+  if (orderForm.side !== 'SELL') {
+    orderForm.side = 'SELL';
+  }
+  const holdings = matchedPosition.value?.quantity ?? 0;
+  if (holdings <= 0) {
+    ElMessage.warning('当前无可用持仓数量');
+    return;
+  }
+  const nextQuantity = fraction === 'ALL' ? holdings : Math.max(1, Math.floor(holdings * fraction));
+  orderForm.quantity = Math.min(holdings, nextQuantity);
+}
+
 onMounted(async () => {
   await refreshSummary();
 });
@@ -305,6 +454,21 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.page-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+.back-btn {
+  font-weight: 600;
+  color: var(--el-color-primary);
+}
+
+.back-btn:hover {
+  color: var(--el-color-primary-dark-2, #337ecc);
 }
 
 .card-title {
@@ -347,6 +511,20 @@ onMounted(async () => {
 
 .quantity-input {
   width: 200px;
+}
+
+
+.sell-quick-actions {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quick-actions-label {
+  font-size: 13px;
+  color: #6b7a90;
 }
 
 .account-stats {
