@@ -8,6 +8,7 @@ public class PaperAccountView {
     private BigDecimal realizedPnl;
     private BigDecimal totalMarketValue;
     private BigDecimal totalEquity;
+    private BigDecimal cumulativePnl;
 
     public BigDecimal getCashBalance() {
         return cashBalance;
@@ -39,5 +40,13 @@ public class PaperAccountView {
 
     public void setTotalEquity(BigDecimal totalEquity) {
         this.totalEquity = totalEquity;
+    }
+
+    public BigDecimal getCumulativePnl() {
+        return cumulativePnl;
+    }
+
+    public void setCumulativePnl(BigDecimal cumulativePnl) {
+        this.cumulativePnl = cumulativePnl;
     }
 }

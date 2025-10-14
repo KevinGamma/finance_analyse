@@ -235,6 +235,7 @@ export interface PaperAccountViewDto {
   realizedPnl: number;
   totalMarketValue: number;
   totalEquity: number;
+  cumulativePnl: number;
 }
 
 export interface PaperPositionViewDto {

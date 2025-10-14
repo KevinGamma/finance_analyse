@@ -80,8 +80,8 @@
             </div>
             <div class="stat-block">
               <div class="stat-label">累计盈亏</div>
-              <div :class="['stat-value', summary.account.realizedPnl >= 0 ? 'positive' : 'negative']">
-                {{ formatCurrency(summary.account.realizedPnl) }}
+              <div :class="['stat-value', summary.account.cumulativePnl >= 0 ? 'positive' : 'negative']">
+                {{ formatCurrency(summary.account.cumulativePnl) }}
               </div>
             </div>
           </div>
