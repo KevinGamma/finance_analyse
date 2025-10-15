@@ -1,0 +1,195 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const data = items[0].json[\"Time Series (Daily)\"];\nconst latestDate = Object.keys(data)[0];\nconst latestInfo = data[latestDate];\n\nreturn [{\n  json: {\n    symbol: \"AAPL\",\n    date: latestDate,\n    open: latestInfo[\"1. open\"],\n    close: latestInfo[\"4. close\"],\n    high: latestInfo[\"2. high\"],\n    low: latestInfo[\"3. low\"],\n    volume: latestInfo[\"5. volume\"],\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        -112
+      ],
+      "id": "3855d860-7161-4281-ae40-3f198227c02a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=  股票代码:{{ $('HTTP Request1').item.json['Meta Data']['2. Symbol'] }}\n  日期:{{ $('HTTP Request1').item.json['Meta Data']['3. Last Refreshed'] }}\n  时区:{{ $('HTTP Request1').item.json['Meta Data']['5. Time Zone'] }}\n  开盘价:{{ $json.open }}\n  收盘价:{{ $json.close }}\n  最高价:{{ $json.high }}\n  最低价:{{ $json.low }}\n  成交量:{{ $json.volume }}\n\n结果数据json模板:\n{\n  \"stock\": {\n    \"code\": \"NVDA\",\n    \"name\": \"NVIDIA Corporation\",\n    \"market\": \"NASDAQ\",\n    \"currency\": \"USD\",\n    \"industry\": \"Semiconductors\",\n    \"sector\": \"Technology\"\n  },\n  \"date\": \"2025-09-19\",\n  \"timezone\": \"US/Eastern\",\n  \"price_data\": {\n    \"open\": 175.77,\n    \"close\": 176.67,\n    \"high\": 178.08,\n    \"low\": 175.18,\n    \"prev_close\": 175.00,\n    \"volume\": 237182143,\n    \"avg_volume_20d\": 175000000,\n    \"daily_change\": 0.67,\n    \"daily_change_percent\": 0.38\n  },\n  \"technical_analysis\": {\n    \"candle\": {\n      \"type\": \"small_bullish\",\n      \"upper_shadow\": 1.41,\n      \"lower_shadow\": 0.59,\n      \"body_size\": 0.90\n    },\n    \"trend\": {\n      \"short_term\": \"bullish\",\n      \"medium_term\": \"neutral\",\n      \"long_term\": \"bullish\",\n      \"notes\": \"短期多头略占优势，中期需观察市场整体波动\"\n    },\n    \"support_resistance\": {\n      \"support\": [\n        {\"level\": 175.18, \"strength\": \"strong\"},\n        {\"level\": 174.00, \"strength\": \"medium\"}\n      ],\n      \"resistance\": [\n        {\"level\": 178.08, \"strength\": \"medium\"},\n        {\"level\": 180.00, \"strength\": \"strong\"}\n      ]\n    },\n    \"indicators\": {\n      \"moving_averages\": {\n        \"ma5\": 175.50,\n        \"ma10\": 174.80,\n        \"ma20\": 173.90,\n        \"trend_signal\": \"slightly_bullish\"\n      },\n      \"rsi\": {\n        \"value\": 62,\n        \"interpretation\": \"轻微超买\"\n      },\n      \"macd\": {\n        \"macd_line\": 1.25,\n        \"signal_line\": 1.10,\n        \"histogram\": 0.15,\n        \"trend_signal\": \"bullish\"\n      },\n      \"bollinger_bands\": {\n        \"upper\": 178.50,\n        \"middle\": 175.00,\n        \"lower\": 171.50,\n        \"position\": \"near_middle\"\n      }\n    },\n    \"volatility\": {\n      \"daily_range_percent\": 1.65,\n      \"atr_14d\": 2.20\n    }\n  },\n  \"volume_analysis\": {\n    \"daily_volume\": 237182143,\n    \"avg_volume_20d\": 175000000,\n    \"volume_trend\": \"above_average\",\n    \"volume_spike\": true,\n    \"interpretation\": \"高成交量配合小幅上涨，短期获利回吐风险存在\"\n  },\n  \"fundamental_analysis\": {\n    \"market_cap\": \"900B\",\n    \"pe_ratio\": 55.0,\n    \"eps\": 3.20,\n    \"dividend_yield\": 0.15,\n    \"revenue_trend\": \"growing\",\n    \"profit_margin\": 38.0,\n    \"notes\": \"AI芯片需求强劲，长期基本面稳健\"\n  },\n  \"news_sentiment\": {\n    \"news_count\": 5,\n    \"positive\": 3,\n    \"neutral\": 1,\n    \"negative\": 1,\n    \"overall_sentiment\": \"positive\",\n    \"top_headlines\": [\n      {\"title\": \"NVIDIA发布新一代GPU\", \"sentiment\": \"positive\"},\n      {\"title\": \"AI芯片需求继续增长\", \"sentiment\": \"positive\"}\n    ]\n  },\n  \"investment_advice\": {\n    \"short_term\": {\n      \"strategy\": \"逢低布局，多头谨慎持有\",\n      \"buy_zone\": [175.18, 176.00],\n      \"take_profit_zone\": [178.00, 179.00],\n      \"stop_loss\": 174.50,\n      \"risk_level\": \"medium\"\n    },\n    \"medium_term\": {\n      \"strategy\": \"回调逐步建仓，趋势确认后加仓\",\n      \"buy_zone\": [170.00, 175.00],\n      \"take_profit_zone\": [180.00, 185.00],\n      \"stop_loss\": 169.00,\n      \"risk_level\": \"medium\"\n    },\n    \"long_term\": {\n      \"strategy\": \"关注公司基本面和行业发展，长期持有\",\n      \"risk_notes\": \"需关注宏观经济及行业周期风险\"\n    },\n    \"risk_warning\": \"短线可能出现获利回吐，高成交量但涨幅有限，控制仓位\"\n  },\n  \"macro_economic_factors\": {\n    \"interest_rate\": 5.25,\n    \"inflation_rate\": 3.8,\n    \"market_sentiment\": \"neutral\",\n    \"notes\": \"利率上升可能对高估值科技股形成压力\"\n  },\n  \"analysis_metadata\": {\n    \"analysis_timestamp\": \"2025-09-19T21:00:00Z\",\n    \"analyst\": \"AI-Finance-System-v1.0\",\n    \"data_sources\": [\"exchange_data\", \"financial_reports\", \"news_api\"],\n    \"confidence_level\": \"high\"\n  }\n}\n\n给出以上股票数据，在专业金融分析角度生成分析，给出投资建议，结果按照以上json模板返回，不要返回自然语言.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1216,
+        -112
+      ],
+      "id": "3ac525c3-4294-48a4-9e3d-36c179af9343",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "deepseek-reasoner",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        48
+      ],
+      "id": "123a2157-df33-4cfb-b018-89d6af1a4cf7",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "NEU5D2eS78aPGkuj",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "api/analyze",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        528,
+        -112
+      ],
+      "id": "d4168bf7-e980-430e-a82c-6f609377a440",
+      "name": "Webhook",
+      "webhookId": "52cc1685-fa13-4535-866a-689f99856424"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol={{ $json.query.stock_name }}&apikey=xxxx ",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        752,
+        -112
+      ],
+      "id": "703c7f4c-dc3d-43cb-93f4-ee77f8832462",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1824,
+        -112
+      ],
+      "id": "ffd891f6-2db7-42d5-a709-d073c740dd41",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * n8n Code Node\n * 输入：llm_text\n * 功能：提取文本中的第一个完整 JSON 对象\n */\n\nconst inputText = $input.first().json.text; // 替换为你的字段\n\nfunction extractJsonFromText(text) {\n    let stack = [];\n    let startIndex = -1;\n\n    for (let i = 0; i < text.length; i++) {\n        if (text[i] === '{') {\n            if (stack.length === 0) startIndex = i; // 第一次遇到 '{' 记住起始位置\n            stack.push('{');\n        } else if (text[i] === '}') {\n            stack.pop();\n            if (stack.length === 0 && startIndex !== -1) {\n                // 找到完整 JSON\n                const jsonString = text.slice(startIndex, i + 1);\n                try {\n                    return JSON.parse(jsonString);\n                } catch (error) {\n                    return { error: \"JSON parse failed\", raw: jsonString, message: error.message };\n                }\n            }\n        }\n    }\n\n    return { error: \"No JSON found in text\" };\n}\n\nconst extractedJson = extractJsonFromText(inputText);\n\nreturn [\n    {\n        json: {\n            extractedJson\n        }\n    }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        -112
+      ],
+      "id": "2bc18479-eb67-4be8-a443-41c509ef9166",
+      "name": "Code in JavaScript2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "03f25351-898e-40e7-a644-5e92e60d7728",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a426c68227692fbf31111dc151aa3e937b9320db712ba2742b1af6f60b3c07e1"
+  },
+  "id": "VcwiOfP9Wgd1AQ2u",
+  "tags": []
+}

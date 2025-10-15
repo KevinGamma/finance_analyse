@@ -1,33 +1,22 @@
 package com.finance_analysis.service;
 
-import java.net.URI;
-import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.HashMap;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.web.client.RestTemplateBuilder;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestClientResponseException;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.finance_analysis.config.StockAnalysisProperties;
+import com.finance_analysis.dto.AnalysisProgressEvent;
 import com.finance_analysis.dto.StockAnalysisResponse;
 import com.finance_analysis.exception.AnalysisException;
 import com.finance_analysis.mapper.StockAnalysisMapper;
@@ -38,38 +27,114 @@ public class StockAnalysisService {
 
     private static final Logger log = LoggerFactory.getLogger(StockAnalysisService.class);
     private static final int DEFAULT_HISTORY_LIMIT = 10;
-    private static final String EMPTY_RESULT_MESSAGE = "n8n 未返回分析结果，请稍后重试";
+    private static final String EMPTY_RESULT_MESSAGE = "分析服务未返回结果，请稍后重试";
     private static final String TYPE_COMPREHENSIVE = "COMPREHENSIVE";
     private static final String TYPE_STRUCTURED = "STRUCTURED";
 
     private final StockAnalysisMapper stockAnalysisMapper;
-    private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
-    private final StockAnalysisProperties properties;
+    private final AlphaVantageService alphaVantageService;
+    private final StockLLMAnalysisService llmAnalysisService;
 
     public StockAnalysisService(StockAnalysisMapper stockAnalysisMapper,
-                                RestTemplateBuilder restTemplateBuilder,
                                 ObjectMapper objectMapper,
-                                StockAnalysisProperties properties) {
+                                AlphaVantageService alphaVantageService,
+                                StockLLMAnalysisService llmAnalysisService) {
         this.stockAnalysisMapper = stockAnalysisMapper;
-        this.restTemplate = restTemplateBuilder
-                .requestFactory(() -> {
-                    SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-                    factory.setConnectTimeout((int) Duration.ofSeconds(5).toMillis());
-                    factory.setReadTimeout((int) Duration.ofSeconds(1800).toMillis());
-                    return factory;
-                })
-                .build();
         this.objectMapper = objectMapper;
-        this.properties = properties;
+        this.alphaVantageService = alphaVantageService;
+        this.llmAnalysisService = llmAnalysisService;
     }
 
+    /**
+     * Analyze stock code using integrated workflow (Alpha Vantage + LLM)
+     * This replaces the previous n8n workflow integration
+     */
     public StockAnalysisResponse analyzeStockCode(String stockCode, String analysisType, Long userId) {
+        return analyzeStockCodeWithProgress(stockCode, analysisType, userId, null);
+    }
+
+    /**
+     * Analyze stock code with progress callback support
+     * 
+     * @param stockCode 股票代码
+     * @param analysisType 分析类型
+     * @param userId 用户ID
+     * @param progressCallback 进度回调函数（可选）
+     * @return 分析结果
+     */
+    public StockAnalysisResponse analyzeStockCodeWithProgress(
+            String stockCode, 
+            String analysisType, 
+            Long userId,
+            Consumer<AnalysisProgressEvent> progressCallback) {
+        
         String normalizedType = normalizeType(analysisType);
-        if (TYPE_STRUCTURED.equals(normalizedType)) {
-            return performStructuredAnalysis(stockCode, userId);
+        log.info("Starting integrated stock analysis for '{}' with type '{}'", stockCode, normalizedType);
+        
+        try {
+            // 发送开始事件
+            emitProgress(progressCallback, AnalysisProgressEvent.started(stockCode));
+            
+            // Step 1: Fetch market data from Alpha Vantage (replaces n8n HTTP Request node)
+            emitProgress(progressCallback, AnalysisProgressEvent.fetchingData(stockCode));
+            JsonNode timeSeriesData = alphaVantageService.fetchDailyTimeSeries(stockCode);
+            
+            // Step 2: Extract latest stock data (replaces n8n JavaScript code node)
+            emitProgress(progressCallback, AnalysisProgressEvent.formattingData(stockCode));
+            Map<String, Object> stockData = alphaVantageService.extractLatestStockData(timeSeriesData);
+            
+            // Step 3: Analyze with LLM (replaces n8n LLM Chain node)
+            String modelName = getLLMModelName();
+            emitProgress(progressCallback, AnalysisProgressEvent.callingLLM(stockCode, modelName));
+            JsonNode analysisResult = llmAnalysisService.analyzeStock(stockData);
+            
+            // Step 4: Extract and validate result
+            emitProgress(progressCallback, AnalysisProgressEvent.retrieving(stockCode));
+            String rawResponse = analysisResult.toString();
+            
+            // Step 5: Persist and return result
+            emitProgress(progressCallback, AnalysisProgressEvent.persisting(stockCode));
+            StockAnalysisResponse response = persistAnalysis(stockCode, normalizedType, rawResponse, userId);
+            
+            // 发送完成事件
+            emitProgress(progressCallback, AnalysisProgressEvent.completed(stockCode, response));
+            
+            return response;
+            
+        } catch (AnalysisException ex) {
+            log.error("Analysis failed for stock '{}': {}", stockCode, ex.getMessage());
+            emitProgress(progressCallback, AnalysisProgressEvent.error(stockCode, ex.getMessage()));
+            throw ex;
+        } catch (Exception ex) {
+            log.error("Unexpected error during stock analysis for '{}'", stockCode, ex);
+            emitProgress(progressCallback, AnalysisProgressEvent.error(stockCode, ex.getMessage()));
+            throw new AnalysisException("Stock analysis failed: " + ex.getMessage(), ex);
         }
-        return performComprehensiveAnalysis(stockCode, userId);
+    }
+
+    /**
+     * 发送进度事件
+     */
+    private void emitProgress(Consumer<AnalysisProgressEvent> callback, AnalysisProgressEvent event) {
+        if (callback != null) {
+            try {
+                callback.accept(event);
+            } catch (Exception ex) {
+                log.warn("Failed to emit progress event: {}", ex.getMessage());
+            }
+        }
+    }
+
+    /**
+     * 获取当前使用的 LLM 模型名称
+     */
+    private String getLLMModelName() {
+        try {
+            return llmAnalysisService.getClass().getSimpleName().replace("Service", "");
+        } catch (Exception ex) {
+            return "LLM";
+        }
     }
 
     public List<StockAnalysisResponse> fetchRecentHistory(Long userId) {
@@ -79,64 +144,48 @@ public class StockAnalysisService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Analyze single stock and return raw JSON response
+     * This is a convenience method for the raw analysis endpoint
+     */
     public String analyzeSingleStockRaw(String stockCode) {
-        URI structuredUrl = properties.getStructuredUrl();
-        if (structuredUrl == null) {
-            throw new AnalysisException("Structured n8n webhook URL is not configured");
-        }
-        String uri = UriComponentsBuilder
-                .fromUri(structuredUrl)
-                .queryParam("stock_name", stockCode)
-                .queryParam("stockCode", stockCode)
-                .queryParam("code", stockCode)
-                .queryParam("ticker", stockCode)
-                .queryParam("symbol", stockCode)
-                .queryParam("stock_code", stockCode)
-                .queryParam("tickerSymbol", stockCode)
-                .build(true)
-                .toUriString();
-        log.info("Calling single-stock analysis via GET: {}", uri);
+        log.info("Performing raw stock analysis for '{}'", stockCode);
+        
         try {
-            ResponseEntity<String> resp = restTemplate.getForEntity(uri, String.class);
-            if (resp.getStatusCode().is2xxSuccessful()) {
-                return resp.getBody() == null ? "" : resp.getBody();
-            }
-            throw new AnalysisException("Upstream responded with status " + resp.getStatusCode().value());
-        } catch (RestClientException ex) {
-            log.warn("Error communicating with n8n webhook", ex);
-            throw new AnalysisException("Failed to call n8n webhook", ex);
+            // Step 1: Fetch market data from Alpha Vantage
+            JsonNode timeSeriesData = alphaVantageService.fetchDailyTimeSeries(stockCode);
+            
+            // Step 2: Extract latest stock data
+            Map<String, Object> stockData = alphaVantageService.extractLatestStockData(timeSeriesData);
+            
+            // Step 3: Analyze with LLM
+            JsonNode analysisResult = llmAnalysisService.analyzeStock(stockData);
+            
+            // Step 4: Return raw JSON string
+            return analysisResult.toString();
+            
+        } catch (AnalysisException ex) {
+            log.error("Raw analysis failed for stock '{}': {}", stockCode, ex.getMessage());
+            // Return error JSON
+            ObjectNode errorNode = objectMapper.createObjectNode();
+            errorNode.put("error", ex.getMessage());
+            errorNode.put("stock_code", stockCode);
+            errorNode.put("timestamp", LocalDateTime.now(ZoneId.of("UTC"))
+                    .format(DateTimeFormatter.ISO_DATE_TIME));
+            return errorNode.toString();
         }
     }
 
-    private StockAnalysisResponse performComprehensiveAnalysis(String stockCode, Long userId) {
-        URI webhookUrl = properties.getComprehensiveUrl();
-        if (webhookUrl == null) {
-            throw new AnalysisException("Comprehensive n8n webhook URL is not configured");
-        }
-        Map<String, Object> payload = buildPayload(stockCode);
-        log.info("Forwarding stock code '{}' to comprehensive n8n webhook {}", stockCode, webhookUrl);
-        String rawResponse = invokeN8nWebhook(webhookUrl, payload, stockCode);
-        return persistAnalysis(stockCode, TYPE_COMPREHENSIVE, rawResponse, userId);
-    }
-
-    private StockAnalysisResponse performStructuredAnalysis(String stockCode, Long userId) {
-        URI webhookUrl = properties.getStructuredUrl();
-        if (webhookUrl == null) {
-            throw new AnalysisException("Structured n8n webhook URL is not configured");
-        }
-        Map<String, Object> payload = buildPayload(stockCode);
-        log.info("Forwarding stock code '{}' to structured n8n webhook {}", stockCode, webhookUrl);
-        String rawResponse = invokeN8nWebhook(webhookUrl, payload, stockCode);
-        return persistAnalysis(stockCode, TYPE_STRUCTURED, rawResponse, userId);
-    }
-
+    /**
+     * Persist analysis result to database
+     */
     private StockAnalysisResponse persistAnalysis(String stockCode, String analysisType, String rawResponse, Long userId) {
         JsonNode analysisNode;
         String persistedResponse = rawResponse;
         try {
             analysisNode = ensureAnalysisPresent(rawResponse);
         } catch (AnalysisException ex) {
-            log.warn("n8n returned empty payload for stock '{}'", stockCode);
+            log.warn("Analysis service returned empty payload for stock '{}'", stockCode);
             ObjectNode errorNode = objectMapper.createObjectNode();
             errorNode.put("error", ex.getMessage());
             analysisNode = errorNode;
@@ -154,94 +203,15 @@ public class StockAnalysisService {
         return new StockAnalysisResponse(record.getId(), stockCode, analysisType, analysisNode, record.getRequestedAt());
     }
 
-    private String invokeN8nWebhook(URI webhookUrl, Map<String, Object> payload, String stockCode) {
-        try {
-            return executePost(webhookUrl, payload);
-        } catch (RestClientResponseException ex) {
-            log.warn("POST request to n8n failed with status {}: {}", ex.getRawStatusCode(), ex.getResponseBodyAsString());
-            if (shouldFallbackToGet(ex)) {
-                try {
-                    return executeGet(webhookUrl, stockCode);
-                } catch (RestClientException getEx) {
-                    log.warn("GET request to n8n fallback failed", getEx);
-                    throw new AnalysisException("n8n GET request failed: " + getEx.getMessage(), getEx);
-                }
-            }
-            throw new AnalysisException("n8n responded with status " + ex.getRawStatusCode(), ex);
-        } catch (RestClientException ex) {
-            log.warn("Error communicating with n8n webhook", ex);
-            throw new AnalysisException("Failed to call n8n webhook", ex);
-        }
-    }
-
-    private boolean shouldFallbackToGet(RestClientResponseException ex) {
-        if (ex.getRawStatusCode() == 405 || ex.getRawStatusCode() == 404) {
-            return true;
-        }
-        String body = ex.getResponseBodyAsString();
-        return body != null && body.toLowerCase().contains("not registered for post");
-    }
-
-    private String executePost(URI webhookUrl, Map<String, Object> payload) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setAccept(List.of(MediaType.APPLICATION_JSON, MediaType.ALL));
-
-        HttpEntity<Map<String, Object>> request = new HttpEntity<>(payload, headers);
-        ResponseEntity<String> responseEntity = restTemplate.postForEntity(webhookUrl, request, String.class);
-
-        HttpStatusCode status = responseEntity.getStatusCode();
-        String body = responseEntity.getBody();
-        log.info("n8n POST response status: {}, body: {}", status.value(), body);
-        if (status.isError()) {
-            throw new AnalysisException("n8n responded with status " + status.value());
-        }
-        return body == null ? "" : body;
-    }
-
-    private String executeGet(URI webhookUrl, String stockCode) {
-        String uri = UriComponentsBuilder.fromUri(webhookUrl)
-                .queryParam("stock_name", stockCode)
-                .queryParam("stockCode", stockCode)
-                .queryParam("code", stockCode)
-                .queryParam("ticker", stockCode)
-                .queryParam("symbol", stockCode)
-                .queryParam("stock_code", stockCode)
-                .queryParam("tickerSymbol", stockCode)
-                .build(true)
-                .toUriString();
-        log.info("Retrying n8n webhook via GET: {}", uri);
-
-        ResponseEntity<String> responseEntity = restTemplate.getForEntity(uri, String.class);
-
-        HttpStatusCode status = responseEntity.getStatusCode();
-        String body = responseEntity.getBody();
-        log.info("n8n GET response status: {}, body: {}", status.value(), body);
-        if (status.isError()) {
-            throw new AnalysisException("n8n GET responded with status " + status.value());
-        }
-        return body == null ? "" : body;
-    }
-
-    private Map<String, Object> buildPayload(String stockCode) {
-        Map<String, Object> payload = new HashMap<>();
-        payload.put("stockCode", stockCode);
-        payload.put("code", stockCode);
-        payload.put("ticker", stockCode);
-        payload.put("symbol", stockCode);
-        payload.put("stock_code", stockCode);
-        payload.put("tickerSymbol", stockCode);
-        payload.put("stock_name", stockCode);
-        payload.put("value", stockCode);
-        return payload;
-    }
-
+    /**
+     * Convert database record to response DTO
+     */
     private StockAnalysisResponse toResponse(StockAnalysisRecord record) {
         JsonNode analysisNode;
         try {
             analysisNode = ensureAnalysisPresent(record.getRawResponse());
         } catch (AnalysisException ex) {
-            log.warn("Stock analysis history record {} for '{}' contains empty n8n payload", record.getId(), record.getStockCode());
+            log.warn("Stock analysis history record {} for '{}' contains empty payload", record.getId(), record.getStockCode());
             ObjectNode errorNode = objectMapper.createObjectNode();
             errorNode.put("error", ex.getMessage());
             analysisNode = errorNode;

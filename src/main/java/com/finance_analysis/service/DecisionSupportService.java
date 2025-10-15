@@ -45,18 +45,19 @@ public class DecisionSupportService {
     private static final Map<String, StrategyGameChoice> CHOICE_LOOKUP = buildChoiceLookup();
 
     private final DecisionScenarioEngine scenarioEngine;
-    private final DeepSeekClient deepSeekClient;
+    private final LLMService llmService;
     private final DecisionHistoryMapper decisionHistoryMapper;
     private final ObjectMapper objectMapper;
 
     public DecisionSupportService(DecisionScenarioEngine scenarioEngine,
-                                  DeepSeekClient deepSeekClient,
+                                  LLMService llmService,
                                   DecisionHistoryMapper decisionHistoryMapper,
                                   ObjectMapper objectMapper) {
         this.scenarioEngine = scenarioEngine;
-        this.deepSeekClient = deepSeekClient;
+        this.llmService = llmService;
         this.decisionHistoryMapper = decisionHistoryMapper;
         this.objectMapper = objectMapper;
+        log.info("DecisionSupportService initialized with LLM provider: {}", llmService.getProviderName());
     }
 
     @Transactional
@@ -77,7 +78,7 @@ public class DecisionSupportService {
 
         String systemPrompt = buildSystemPrompt();
         String userPrompt = buildUserPrompt(request, scenarioResult, adjustedImpacts, backtestSummary);
-        DeepSeekDecisionResult llmResult = deepSeekClient.generateDecisionNarrative(systemPrompt, userPrompt);
+        DeepSeekDecisionResult llmResult = llmService.generateDecisionNarrative(systemPrompt, userPrompt);
 
         DecisionSupportResponse response = new DecisionSupportResponse();
         response.setCompanyCode(normalizedCode);

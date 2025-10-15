@@ -24,25 +24,25 @@ class DecisionSupportServiceTest {
 
     private DecisionSupportService service;
     private DecisionScenarioEngine scenarioEngine;
-    private DeepSeekClient deepSeekClient;
+    private LLMService llmService;
     private InMemoryDecisionHistoryMapper historyMapper;
     private ObjectMapper objectMapper;
 
     @BeforeEach
     void setUp() {
         scenarioEngine = new DecisionScenarioEngine();
-        deepSeekClient = Mockito.mock(DeepSeekClient.class);
+        llmService = Mockito.mock(LLMService.class);
         DeepSeekDecisionResult mockResult = new DeepSeekDecisionResult();
         mockResult.setNarrative("测试叙事。");
         mockResult.setRecommendedActions(List.of("行动 A"));
         mockResult.setRisksToMonitor(List.of("风险 B"));
-        Mockito.when(deepSeekClient.generateDecisionNarrative(anyString(), anyString())).thenReturn(mockResult);
+        Mockito.when(llmService.generateDecisionNarrative(anyString(), anyString())).thenReturn(mockResult);
 
         historyMapper = new InMemoryDecisionHistoryMapper();
         objectMapper = new ObjectMapper();
         objectMapper.findAndRegisterModules();
 
-        service = new DecisionSupportService(scenarioEngine, deepSeekClient, historyMapper, objectMapper);
+        service = new DecisionSupportService(scenarioEngine, llmService, historyMapper, objectMapper);
     }
 
     @Test

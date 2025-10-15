@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股票分析进度展示 - 测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .progress-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .progress-section.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 200% 100%;
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: shimmer 2s infinite;
+            border-radius: 5px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .progress-info {
+            display: grid;
+            gap: 15px;
+        }
+
+        .stage-display {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .llm-model {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .progress-percent {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+        }
+
+        .error-message {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: #c62828;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .result-section {
+            background: #f1f8e9;
+            border-left: 4px solid #8bc34a;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .result-section h3 {
+            color: #558b2f;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        pre {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 12px;
+            line-height: 1.5;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #e0e0e0;
+            z-index: 0;
+        }
+
+        .timeline-item {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .timeline-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #e0e0e0;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .timeline-item.active .timeline-dot {
+            border-color: #667eea;
+            background: #667eea;
+            transform: scale(1.2);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+        }
+
+        .timeline-item.completed .timeline-dot {
+            border-color: #8bc34a;
+            background: #8bc34a;
+        }
+
+        .timeline-item.active .timeline-dot::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: white;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .timeline-item.completed .timeline-dot::after {
+            content: '✓';
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .timeline-label {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .timeline-item.active .timeline-label,
+        .timeline-item.completed .timeline-label {
+            color: #333;
+            font-weight: 500;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+
+        .api-info {
+            background: #fff3e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #e65100;
+        }
+
+        .api-info code {
+            background: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 股票分析实时进度展示</h1>
+        <p class="subtitle">Server-Sent Events (SSE) 流式响应演示</p>
+
+        <div class="input-section">
+            <input 
+                type="text" 
+                id="stockCode" 
+                placeholder="输入股票代码 (如 AAPL, NVDA, TSLA)" 
+                value="AAPL"
+            />
+            <button id="analyzeBtn" onclick="startAnalysis()">
+                开始分析
+            </button>
+        </div>
+
+        <div class="timeline" id="timeline">
+            <div class="timeline-item" data-stage="fetching_data">
+                <div class="timeline-dot"></div>
+                <div class="timeline-label">Alpha<br/>Vantage</div>
+            </div>
+            <div class="timeline-item" data-stage="formatting_data">
+                <div class="timeline-dot"></div>
+                <div class="timeline-label">数据<br/>格式化</div>
+            </div>
+            <div class="timeline-item" data-stage="calling_llm">
+                <div class="timeline-dot"></div>
+                <div class="timeline-label">LLM<br/>分析</div>
+            </div>
+            <div class="timeline-item" data-stage="retrieving">
+                <div class="timeline-dot"></div>
+                <div class="timeline-label">提取<br/>结果</div>
+            </div>
+        </div>
+
+        <div class="progress-section" id="progressSection">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            
+            <div class="progress-info">
+                <div class="stage-display">
+                    <div class="spinner"></div>
+                    <span id="stageDisplay">准备中...</span>
+                </div>
+                <div class="message" id="message">正在初始化...</div>
+                <div id="llmModelContainer"></div>
+                <div class="progress-percent" id="progressPercent">0%</div>
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="result-section" id="resultSection">
+            <h3>✅ 分析完成！</h3>
+            <pre id="resultContent"></pre>
+        </div>
+
+        <div class="api-info">
+            <strong>API 端点:</strong> <code>GET /api/stocks/analysis/stream</code><br>
+            <strong>参数:</strong> stockCode (必需), analysisType (可选，默认 STRUCTURED)<br>
+            <strong>响应:</strong> text/event-stream
+        </div>
+    </div>
+
+    <script>
+        let eventSource = null;
+
+        function startAnalysis() {
+            const stockCode = document.getElementById('stockCode').value.trim().toUpperCase();
+            
+            if (!stockCode) {
+                alert('请输入股票代码');
+                return;
+            }
+
+            // 重置 UI
+            resetUI();
+
+            // 禁用按钮
+            const btn = document.getElementById('analyzeBtn');
+            btn.disabled = true;
+            btn.textContent = '分析中...';
+
+            // 显示进度区域
+            document.getElementById('progressSection').classList.add('active');
+
+            // 关闭之前的连接
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            // 创建 SSE 连接
+            const url = `http://localhost:8080/api/stocks/analysis/stream?stockCode=${stockCode}&analysisType=STRUCTURED`;
+            eventSource = new EventSource(url);
+
+            eventSource.onmessage = (event) => {
+                const progress = JSON.parse(event.data);
+                console.log('Progress:', progress);
+                updateProgress(progress);
+
+                if (progress.stage === 'COMPLETED') {
+                    handleComplete(progress);
+                    eventSource.close();
+                    btn.disabled = false;
+                    btn.textContent = '开始分析';
+                } else if (progress.stage === 'ERROR') {
+                    handleError(progress);
+                    eventSource.close();
+                    btn.disabled = false;
+                    btn.textContent = '开始分析';
+                }
+            };
+
+            eventSource.onerror = (error) => {
+                console.error('SSE Error:', error);
+                showError('连接失败，请检查后端服务是否运行在 http://localhost:8080');
+                eventSource.close();
+                btn.disabled = false;
+                btn.textContent = '开始分析';
+            };
+        }
+
+        function updateProgress(progress) {
+            // 更新进度条
+            document.getElementById('progressBar').style.width = progress.progress + '%';
+            
+            // 更新文字信息
+            document.getElementById('stageDisplay').textContent = progress.stageDisplay;
+            document.getElementById('message').textContent = progress.message;
+            document.getElementById('progressPercent').textContent = progress.progress + '%';
+
+            // 更新 LLM 模型信息
+            const llmContainer = document.getElementById('llmModelContainer');
+            if (progress.llmModel) {
+                llmContainer.innerHTML = `<span class="llm-model">🤖 ${progress.llmModel}</span>`;
+            } else {
+                llmContainer.innerHTML = '';
+            }
+
+            // 更新时间线
+            updateTimeline(progress.stageCode);
+        }
+
+        function updateTimeline(currentStage) {
+            const stages = ['fetching_data', 'formatting_data', 'calling_llm', 'retrieving'];
+            const currentIndex = stages.indexOf(currentStage);
+
+            document.querySelectorAll('.timeline-item').forEach((item, index) => {
+                item.classList.remove('active', 'completed');
+                
+                if (index < currentIndex) {
+                    item.classList.add('completed');
+                } else if (index === currentIndex) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        function handleComplete(progress) {
+            document.getElementById('progressSection').classList.remove('active');
+            
+            const resultSection = document.getElementById('resultSection');
+            const resultContent = document.getElementById('resultContent');
+            
+            resultSection.classList.add('active');
+            resultContent.textContent = JSON.stringify(progress.data, null, 2);
+
+            // 所有时间线项目标记为完成
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                item.classList.remove('active');
+                item.classList.add('completed');
+            });
+        }
+
+        function handleError(progress) {
+            showError(progress.error || '分析失败，请重试');
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.classList.add('active');
+            
+            document.getElementById('progressSection').classList.remove('active');
+        }
+
+        function resetUI() {
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('errorMessage').classList.remove('active');
+            document.getElementById('resultSection').classList.remove('active');
+            document.getElementById('progressSection').classList.remove('active');
+            
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                item.classList.remove('active', 'completed');
+            });
+        }
+
+        // 支持回车键
+        document.getElementById('stockCode').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                startAnalysis();
+            }
+        });
+    </script>
+</body>
+</html>
