@@ -155,6 +155,7 @@ export interface ExtractedJson {
     data_sources?: string[];
     confidence_level?: string;
   };
+  time_series?: TimeSeriesCandle[];
 }
 
 export interface AnalysisTimeSeriesEntry {

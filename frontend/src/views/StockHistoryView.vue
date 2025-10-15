@@ -120,24 +120,7 @@ onMounted(load);
 .history-card { border-radius: 16px; }
 .card-header { display: flex; justify-content: space-between; align-items: center; }
 .card-title { font-weight: 700; font-size: 18px; color: #32475b; }
-.back-btn {
-  font-weight: 600;
-  color: white !important;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-  border: none !important;
-  border-radius: 12px !important;
-  padding: 8px 20px !important;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3) !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-.back-btn:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4) !important;
-  color: white !important;
-}
-.back-btn:active {
-  transform: translateY(0) !important;
-}
+/* back-btn 样式已在 App.vue 中全局定义 */
 .toolbar { padding: 8px 0 12px; }
 .dialog-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; color: #32475b; }
 .dialog-meta { margin-bottom: 12px; color: #6b7a90; }

@@ -80,18 +80,20 @@ public class StockAnalysisService {
             emitProgress(progressCallback, AnalysisProgressEvent.fetchingData(stockCode));
             JsonNode timeSeriesData = alphaVantageService.fetchDailyTimeSeries(stockCode);
             
-            // Step 2: Extract latest stock data (replaces n8n JavaScript code node)
+            // Step 2: Extract latest stock data and enriched market data (replaces n8n JavaScript code node)
             emitProgress(progressCallback, AnalysisProgressEvent.formattingData(stockCode));
             Map<String, Object> stockData = alphaVantageService.extractLatestStockData(timeSeriesData);
+            ObjectNode enrichedMarketData = alphaVantageService.extractEnrichedMarketData(timeSeriesData);
             
             // Step 3: Analyze with LLM (replaces n8n LLM Chain node)
             String modelName = getLLMModelName();
             emitProgress(progressCallback, AnalysisProgressEvent.callingLLM(stockCode, modelName));
             JsonNode analysisResult = llmAnalysisService.analyzeStock(stockData);
             
-            // Step 4: Extract and validate result
+            // Step 4: Merge enriched market data with LLM analysis
             emitProgress(progressCallback, AnalysisProgressEvent.retrieving(stockCode));
-            String rawResponse = analysisResult.toString();
+            ObjectNode mergedResult = mergeAnalysisWithMarketData(enrichedMarketData, analysisResult);
+            String rawResponse = mergedResult.toString();
             
             // Step 5: Persist and return result
             emitProgress(progressCallback, AnalysisProgressEvent.persisting(stockCode));
@@ -263,5 +265,58 @@ public class StockAnalysisService {
         }
         String upper = analysisType.trim().toUpperCase();
         return TYPE_STRUCTURED.equals(upper) ? TYPE_STRUCTURED : TYPE_COMPREHENSIVE;
+    }
+
+    /**
+     * Merge enriched market data from Alpha Vantage with LLM analysis result
+     * This ensures frontend receives both calculated indicators and LLM insights
+     * 
+     * @param enrichedMarketData Data from Alpha Vantage including K-line, indicators, volume
+     * @param llmAnalysis LLM-generated analysis
+     * @return Merged JSON containing all data needed for frontend display
+     */
+    private ObjectNode mergeAnalysisWithMarketData(ObjectNode enrichedMarketData, JsonNode llmAnalysis) {
+        ObjectNode merged = objectMapper.createObjectNode();
+        
+        try {
+            // Copy all enriched market data (stock info, price_data, technical_analysis, volume_analysis, time_series)
+            enrichedMarketData.fieldNames().forEachRemaining(fieldName -> {
+                merged.set(fieldName, enrichedMarketData.get(fieldName));
+            });
+            
+            // Merge LLM analysis fields
+            if (llmAnalysis != null && llmAnalysis.isObject()) {
+                llmAnalysis.fieldNames().forEachRemaining(fieldName -> {
+                    JsonNode value = llmAnalysis.get(fieldName);
+                    
+                    // For overlapping fields, merge intelligently
+                    if (merged.has(fieldName)) {
+                        JsonNode existing = merged.get(fieldName);
+                        
+                        // If both are objects, merge fields
+                        if (existing.isObject() && value.isObject()) {
+                            ObjectNode mergedObject = (ObjectNode) existing;
+                            value.fieldNames().forEachRemaining(innerFieldName -> {
+                                // LLM analysis overrides calculated values for richer insights
+                                mergedObject.set(innerFieldName, value.get(innerFieldName));
+                            });
+                        } else {
+                            // LLM value takes precedence for non-object fields
+                            merged.set(fieldName, value);
+                        }
+                    } else {
+                        // New field from LLM, add directly
+                        merged.set(fieldName, value);
+                    }
+                });
+            }
+            
+            log.debug("Successfully merged enriched market data with LLM analysis");
+            
+        } catch (Exception ex) {
+            log.warn("Failed to merge market data with LLM analysis, using enriched data only: {}", ex.getMessage());
+        }
+        
+        return merged;
     }
 }

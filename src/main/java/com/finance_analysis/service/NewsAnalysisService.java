@@ -1,91 +1,116 @@
 package com.finance_analysis.service;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.web.client.RestTemplateBuilder;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestClientResponseException;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.finance_analysis.config.NewsAnalysisProperties;
 import com.finance_analysis.dto.NewsAnalysisResponse;
 import com.finance_analysis.exception.AnalysisException;
 import com.finance_analysis.mapper.NewsAnalysisMapper;
 import com.finance_analysis.model.NewsAnalysisRecord;
 
+/**
+ * Service for analyzing news keywords.
+ * Integrates NewsAPI for fetching news and LLM for analysis.
+ * Replaces previous n8n workflow integration.
+ */
 @Service
 public class NewsAnalysisService {
 
     private static final Logger log = LoggerFactory.getLogger(NewsAnalysisService.class);
     private static final int DEFAULT_HISTORY_LIMIT = 10;
-    private static final String EMPTY_RESULT_MESSAGE = "n8n did not return a news analysis result, please retry later";
 
     private final NewsAnalysisMapper newsAnalysisMapper;
-    private final RestTemplate restTemplate;
+    private final NewsAPIService newsAPIService;
+    private final NewsLLMAnalysisService newsLLMAnalysisService;
     private final ObjectMapper objectMapper;
-    private final NewsAnalysisProperties properties;
 
     public NewsAnalysisService(NewsAnalysisMapper newsAnalysisMapper,
-                               RestTemplateBuilder restTemplateBuilder,
-                               ObjectMapper objectMapper,
-                               NewsAnalysisProperties properties) {
+                               NewsAPIService newsAPIService,
+                               NewsLLMAnalysisService newsLLMAnalysisService,
+                               ObjectMapper objectMapper) {
         this.newsAnalysisMapper = newsAnalysisMapper;
-        this.restTemplate = restTemplateBuilder
-                .requestFactory(() -> {
-                    SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-                    factory.setConnectTimeout((int) Duration.ofSeconds(5).toMillis());
-                    factory.setReadTimeout((int) Duration.ofSeconds(180).toMillis());
-                    return factory;
-                })
-                .build();
+        this.newsAPIService = newsAPIService;
+        this.newsLLMAnalysisService = newsLLMAnalysisService;
         this.objectMapper = objectMapper;
-        this.properties = properties;
     }
 
+    /**
+     * Analyzes a keyword by fetching news and performing LLM analysis.
+     * 
+     * @param keyword the search keyword
+     * @param userId the user ID
+     * @return news analysis response
+     * @throws AnalysisException if analysis fails
+     */
     public NewsAnalysisResponse analyzeKeyword(String keyword, Long userId) {
-        if (properties.getN8nUrl() == null) {
-            throw new AnalysisException("News analysis n8n webhook URL is not configured");
-        }
-
         String normalizedKeyword = keyword == null ? "" : keyword.trim();
         if (normalizedKeyword.isEmpty()) {
             throw new AnalysisException("Keyword is required");
         }
 
-        Map<String, Object> payload = buildPayload(normalizedKeyword);
-        log.info("Forwarding keyword '{}' to n8n webhook {}", normalizedKeyword, properties.getN8nUrl());
-        String rawResponse = invokeN8nWebhook(payload);
+        log.info("Starting news analysis for keyword: '{}', userId: {}", normalizedKeyword, userId);
 
+        String rawResponse;
         JsonNode analysisNode;
+
         try {
-            analysisNode = ensureAnalysisPresent(rawResponse);
+            // Step 1: Fetch news from NewsAPI
+            log.debug("Fetching news from NewsAPI for keyword: '{}'", normalizedKeyword);
+            JsonNode newsResponse = newsAPIService.fetchNews(normalizedKeyword);
+
+            // Step 2: Check if articles exist
+            if (!newsLLMAnalysisService.hasValidArticles(newsResponse)) {
+                log.warn("No news articles found for keyword: '{}'", normalizedKeyword);
+                ObjectNode noNewsNode = objectMapper.createObjectNode();
+                noNewsNode.put("message", "未找到相关新闻");
+                noNewsNode.put("keyword", normalizedKeyword);
+                analysisNode = noNewsNode;
+                rawResponse = analysisNode.toString();
+            } else {
+                // Step 3: Analyze news with LLM
+                int articleCount = newsLLMAnalysisService.getArticleCount(newsResponse);
+                log.debug("Analyzing {} articles with LLM for keyword: '{}'", articleCount, normalizedKeyword);
+                
+                String llmAnalysis = newsLLMAnalysisService.analyzeNews(newsResponse, normalizedKeyword);
+
+                // Step 4: Build response
+                ObjectNode resultNode = objectMapper.createObjectNode();
+                resultNode.put("keyword", normalizedKeyword);
+                resultNode.put("article_count", articleCount);
+                resultNode.put("analysis", llmAnalysis);
+                resultNode.put("analyzed_at", LocalDateTime.now().toString());
+
+                analysisNode = resultNode;
+                rawResponse = analysisNode.toString();
+                log.info("Successfully completed news analysis for keyword: '{}'", normalizedKeyword);
+            }
+
         } catch (AnalysisException ex) {
-            log.warn("n8n returned empty payload for keyword '{}'", normalizedKeyword);
+            log.error("Analysis failed for keyword: '{}'", normalizedKeyword, ex);
             ObjectNode errorNode = objectMapper.createObjectNode();
             errorNode.put("error", ex.getMessage());
+            errorNode.put("keyword", normalizedKeyword);
+            analysisNode = errorNode;
+            rawResponse = analysisNode.toString();
+        } catch (Exception ex) {
+            log.error("Unexpected error during news analysis for keyword: '{}'", normalizedKeyword, ex);
+            ObjectNode errorNode = objectMapper.createObjectNode();
+            errorNode.put("error", "分析过程中发生错误: " + ex.getMessage());
+            errorNode.put("keyword", normalizedKeyword);
             analysisNode = errorNode;
             rawResponse = analysisNode.toString();
         }
 
+        // Step 5: Persist to database
         NewsAnalysisRecord record = new NewsAnalysisRecord();
         record.setUserId(userId);
         record.setKeyword(normalizedKeyword);
@@ -96,6 +121,12 @@ public class NewsAnalysisService {
         return new NewsAnalysisResponse(record.getId(), normalizedKeyword, analysisNode, record.getRequestedAt());
     }
 
+    /**
+     * Fetches recent news analysis history for a user.
+     * 
+     * @param userId the user ID
+     * @return list of recent analysis responses
+     */
     public List<NewsAnalysisResponse> fetchRecentHistory(Long userId) {
         return newsAnalysisMapper.findRecent(userId, DEFAULT_HISTORY_LIMIT)
                 .stream()
@@ -103,96 +134,25 @@ public class NewsAnalysisService {
                 .collect(Collectors.toList());
     }
 
-    private String invokeN8nWebhook(Map<String, Object> payload) {
-        try {
-            return executePost(payload);
-        } catch (RestClientResponseException ex) {
-            log.warn("POST request to n8n failed with status {}: {}", ex.getStatusCode().value(), ex.getResponseBodyAsString());
-            if (shouldFallbackToGet(ex)) {
-                try {
-                    return executeGet((String) payload.get("keyword"));
-                } catch (RestClientException getEx) {
-                    log.warn("GET request to n8n fallback failed", getEx);
-                    throw new AnalysisException("n8n GET request failed: " + getEx.getMessage(), getEx);
-                }
-            }
-            throw new AnalysisException("n8n responded with status " + ex.getStatusCode().value(), ex);
-        } catch (RestClientException ex) {
-            log.warn("Error communicating with n8n webhook", ex);
-            throw new AnalysisException("Failed to call n8n webhook", ex);
-        }
-    }
+    // ==================== Private Helper Methods ====================
 
-    private boolean shouldFallbackToGet(RestClientResponseException ex) {
-        if (ex.getStatusCode().value() == 405 || ex.getStatusCode().value() == 404) {
-            return true;
-        }
-        String body = ex.getResponseBodyAsString();
-        return body != null && body.toLowerCase().contains("not registered for post");
-    }
-
-    private String executePost(Map<String, Object> payload) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setAccept(List.of(MediaType.APPLICATION_JSON, MediaType.ALL));
-
-        HttpEntity<Map<String, Object>> request = new HttpEntity<>(payload, headers);
-        ResponseEntity<String> responseEntity = restTemplate.postForEntity(properties.getN8nUrl(), request, String.class);
-
-        HttpStatusCode status = responseEntity.getStatusCode();
-        String body = responseEntity.getBody();
-        log.info("n8n POST response status: {}, body: {}", status.value(), body);
-        if (status.isError()) {
-            throw new AnalysisException("n8n responded with status " + status.value());
-        }
-        return body == null ? "" : body;
-    }
-
-    private String executeGet(String keyword) {
-        String uri = UriComponentsBuilder.fromUri(properties.getN8nUrl())
-                .queryParam("keyword", keyword)
-                .build(true)
-                .toUriString();
-        log.info("Retrying n8n webhook via GET: {}", uri);
-
-        ResponseEntity<String> responseEntity = restTemplate.getForEntity(uri, String.class);
-
-        HttpStatusCode status = responseEntity.getStatusCode();
-        String body = responseEntity.getBody();
-        log.info("n8n GET response status: {}, body: {}", status.value(), body);
-        if (status.isError()) {
-            throw new AnalysisException("n8n GET responded with status " + status.value());
-        }
-        return body == null ? "" : body;
-    }
-
-    private Map<String, Object> buildPayload(String keyword) {
-        Map<String, Object> payload = new HashMap<>();
-        payload.put("keyword", keyword);
-        return payload;
-    }
-
+    /**
+     * Converts a database record to a response DTO.
+     * 
+     * @param record the database record
+     * @return news analysis response
+     */
     private NewsAnalysisResponse toResponse(NewsAnalysisRecord record) {
-        JsonNode analysisNode;
-        try {
-            analysisNode = ensureAnalysisPresent(record.getRawResponse());
-        } catch (AnalysisException ex) {
-            log.warn("News analysis history record {} for keyword '{}' contains empty n8n payload", record.getId(), record.getKeyword());
-            ObjectNode errorNode = objectMapper.createObjectNode();
-            errorNode.put("error", ex.getMessage());
-            analysisNode = errorNode;
-        }
+        JsonNode analysisNode = parseResponse(record.getRawResponse());
         return new NewsAnalysisResponse(record.getId(), record.getKeyword(), analysisNode, record.getRequestedAt());
     }
 
-    private JsonNode ensureAnalysisPresent(String rawResponse) {
-        JsonNode analysisNode = parseResponse(rawResponse);
-        if (isEmptyAnalysis(rawResponse, analysisNode)) {
-            throw new AnalysisException(EMPTY_RESULT_MESSAGE);
-        }
-        return analysisNode;
-    }
-
+    /**
+     * Parses raw response string into JsonNode.
+     * 
+     * @param rawResponse the raw response string
+     * @return parsed JsonNode
+     */
     private JsonNode parseResponse(String rawResponse) {
         if (rawResponse == null || rawResponse.isBlank()) {
             return objectMapper.createObjectNode();
@@ -200,25 +160,10 @@ public class NewsAnalysisService {
         try {
             return objectMapper.readTree(rawResponse);
         } catch (JsonProcessingException ex) {
+            log.warn("Failed to parse raw response as JSON, wrapping in object", ex);
             ObjectNode wrapper = objectMapper.createObjectNode();
             wrapper.put("rawResponse", rawResponse);
             return wrapper;
         }
-    }
-
-    private boolean isEmptyAnalysis(String rawResponse, JsonNode analysisNode) {
-        if (rawResponse == null || rawResponse.isBlank()) {
-            return true;
-        }
-        if (analysisNode == null || analysisNode.isMissingNode() || analysisNode.isNull()) {
-            return true;
-        }
-        if (analysisNode.isTextual()) {
-            return analysisNode.textValue() == null || analysisNode.textValue().trim().isEmpty();
-        }
-        if (analysisNode.isArray() || analysisNode.isObject()) {
-            return analysisNode.isEmpty();
-        }
-        return false;
     }
 }

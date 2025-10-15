@@ -255,3 +255,65 @@ const handle退出登录 = () => {
   }
 }
 </style>
+
+<style>
+/* 全局返回按钮配色方案 */
+.back-btn,
+.back-btn.el-button,
+.el-button.back-btn {
+  font-weight: 600 !important;
+  color: white !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 8px 20px !important;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.back-btn:hover,
+.back-btn.el-button:hover,
+.el-button.back-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4) !important;
+  background: linear-gradient(135deg, #5568d3 0%, #653a8b 100%) !important;
+  color: white !important;
+}
+
+.back-btn:active,
+.back-btn.el-button:active,
+.el-button.back-btn:active {
+  transform: translateY(0) !important;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3) !important;
+}
+
+.back-btn:focus,
+.back-btn.el-button:focus,
+.el-button.back-btn:focus {
+  color: white !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+/* text 类型的返回按钮 */
+.back-btn.is-text,
+.el-button.back-btn.is-text {
+  background: transparent !important;
+  color: #667eea !important;
+  box-shadow: none !important;
+  padding: 8px 12px !important;
+  font-weight: 600 !important;
+}
+
+.back-btn.is-text:hover,
+.el-button.back-btn.is-text:hover {
+  color: #764ba2 !important;
+  background: rgba(102, 126, 234, 0.08) !important;
+  transform: translateX(-2px) !important;
+  box-shadow: none !important;
+}
+
+.back-btn.is-text:active,
+.el-button.back-btn.is-text:active {
+  transform: translateX(0) !important;
+}
+</style>

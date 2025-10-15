@@ -1,7 +1,7 @@
 ﻿<template>
   <div class="paper-trading-page">
     <div class="page-actions">
-      <el-button class="back-btn" type="primary" text @click="goBack">返回</el-button>
+      <el-button class="back-btn" @click="goBack">返回</el-button>
     </div>
     <el-row :gutter="20">
       <el-col :xs="24" :lg="12">
@@ -456,20 +456,13 @@ onMounted(async () => {
   gap: 20px;
 }
 
-.page-actions {
+.card-header {
   display: flex;
   justify-content: flex-end;
   margin-bottom: 4px;
 }
 
-.back-btn {
-  font-weight: 600;
-  color: var(--el-color-primary);
-}
-
-.back-btn:hover {
-  color: var(--el-color-primary-dark-2, #337ecc);
-}
+/* back-btn 样式已在 App.vue 中全局定义 */
 
 .card-title {
   font-weight: 700;

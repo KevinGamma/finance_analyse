@@ -41,7 +41,7 @@
                 <el-button type="primary" :loading="loading" @click="load">获取 K 线</el-button>
               </el-form-item>
             </el-form>
-            <el-button class="back-btn" text type="primary" @click="goBack">返回</el-button>
+            <el-button class="back-btn" @click="goBack">返回</el-button>
           </div>
         </div>
       </template>
@@ -220,9 +220,7 @@ async function load() {
   gap: 8px;
 }
 
-.back-btn {
-  font-weight: 500;
-}
+/* back-btn 样式已在 App.vue 中全局定义 */
 
 .stock-autocomplete {
   width: 220px;

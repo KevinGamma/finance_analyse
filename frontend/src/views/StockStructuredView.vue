@@ -4,7 +4,7 @@
       <template #header>
         <div class="card-header">
           <div class="card-title">结构化分析</div>
-          <el-button class="back-btn" text type="primary" @click="goBack">返回</el-button>
+          <el-button class="back-btn" @click="goBack">返回</el-button>
         </div>
       </template>
       <el-form
@@ -155,11 +155,18 @@ async function submit() {
     const code = stockForm.stockCode.trim().toUpperCase();
     const resp = await analyzeStock({ stockCode: code, analysisType: 'STRUCTURED' });
     data.value = toExtractedJson(resp.analysis as SingleStockApiResponse);
-    candles.value = extractTimeSeries(resp.analysis as SingleStockApiResponse);
+    
+    // Try to extract time_series from merged data first, then fall back to old method
+    if (data.value && data.value.time_series && Array.isArray(data.value.time_series)) {
+      candles.value = data.value.time_series;
+    } else {
+      candles.value = extractTimeSeries(resp.analysis as SingleStockApiResponse);
+    }
+    
     stockForm.stockCode = '';
     ElNotification.success({
       title: '分析完成',
-      message: '“' + code + '”的结构化分析已生成',
+      message: '"' + code + '"的结构化分析已生成',
       duration: 6000
     });
   } catch (err) {
@@ -195,9 +202,7 @@ async function submit() {
   color: #32475b;
 }
 
-.back-btn {
-  font-weight: 500;
-}
+/* back-btn 样式已在 App.vue 中全局定义 */
 
 .analysis-form {
   margin-bottom: 16px;

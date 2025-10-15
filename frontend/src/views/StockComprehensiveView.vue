@@ -4,7 +4,7 @@
       <template #header>
         <div class="card-header">
           <div class="card-title">综合分析</div>
-          <el-button class="back-btn" text type="primary" @click="goBack">返回</el-button>
+          <el-button class="back-btn" @click="goBack">返回</el-button>
         </div>
       </template>
       <el-form
@@ -191,9 +191,7 @@ async function submitStockForm() {
   color: #32475b;
 }
 
-.back-btn {
-  font-weight: 500;
-}
+/* back-btn 样式已在 App.vue 中全局定义 */
 
 .analysis-form {
   margin-bottom: 16px;

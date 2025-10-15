@@ -1,0 +1,554 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const data = items[0].json[\"Time Series (Daily)\"];\nconst latestDate = Object.keys(data)[0];\nconst latestInfo = data[latestDate];\n\nreturn [{\n  json: {\n    symbol: $input.first().json['Meta Data']['2. Symbol'],\n    date: latestDate,\n    open: latestInfo[\"1. open\"],\n    close: latestInfo[\"4. close\"],\n    high: latestInfo[\"2. high\"],\n    low: latestInfo[\"3. low\"],\n    volume: latestInfo[\"5. volume\"],\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "f2ccc995-8402-41b0-85f4-026664ae8ff9",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    text: $json[\"text\"]\n      .replace(/```[a-zA-Z]*/g, '')\n      .replace(/```/g, '')\n      .replace(/[#*`]/g, '')\n      .replace(/\\\\n/g, '\\n')\n      .replace(/\\n{2,}/g, '\\n') \n      .trim()\n  }\n}];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "3e448b4d-c202-4df4-bc4d-223b8e20a728",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1072,
+        0
+      ],
+      "id": "bcd7fcf5-0108-499f-a7f6-c280204c5a4b",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=以下是单日交易数据（仅基于此数据做分析）：\n\n{\n  \"symbol\": {{ $json.symbol }},\n  \"date\":{{ $json.date }}\n  \"open\":{{ $json.open }}\n  \"close\":{{ $json.close }}\n  \"high\":{{ $json.high }}\n  \"low\":{{ $json.low }}\n  \"volume\":{{ $json.volume }}\n}\n\n任务：你是一个资深量化/股票分析师（专业、客观、结构化），请基于上面单日数据做出清晰、可机器解析的分析报告。请包括并严格按照下面的输出结构返回（JSON 格式）：\n\n输出字段（JSON）：\n{\n  \"标题\": \"一句话总结价格方向/关键观点（不超过20字）\",\n  \"价格行为\": {\n    \"绝对变化\": \"<收盘价-开盘价的绝对变化，浮点数>\",\n    \"百分比变化\": \"<相对开盘价的百分比变化，保留4位小数，单位%>\",\n    \"波动幅度百分比\": \"<(最高价-最低价)/开盘价 的百分比，保留4位小数，单位%>\",\n    \"解读\": \"对当日价格走势的简要解读（2-3句）\"\n  },\n  \"成交量分析\": {\n    \"成交量\": \"<成交量整数>\",\n    \"成交量说明\": \"仅基于当日成交量对市场强弱进行判断（说明理由，例如是否明显高于常见日均量 — 若无历史数据说明‘历史日均量未知’）\"\n  },\n  \"技术信号\": {\n    \"支撑位估算\": \"基于当日最低价与收盘价估算的短期支撑位（数值）或说明无法准确估算\",\n    \"阻力位估算\": \"基于当日最高价与收盘价估算的短期阻力位（数值）或说明无法准确估算\",\n    \"短期偏向建议\": \"多头 / 空头 / 中性（并给出一句话理由）\"\n  },\n  \"风险与后续措施\": [\n    \"列出2-4条仅基于当日数据的风险或注意事项（简明句子）\",\n    \"列出2-4条建议的后续数据或操作（例如：查看前30日价格与成交量、检查当日新闻、期权隐含波动率等）\"\n  ],\n  \"置信度\": \"模型仅基于当日数据判断的置信度（低/中/高），并给出一句话说明\"\n}\n\n\n额外规则：\n- 必须保证输出为 **有效的 JSON**（顶层为对象），不要额外输出无关文本。  \n- 所有数值字段必须为数字类型（不要当成字符串）。  \n- 对于无法从单日数据得出的结论，应使用明确短语如“历史日均量未知”或“无法仅凭单日估计”。  \n- 语言：中文。字数控制不要太啰嗦，每个解释控制在1-3句内。\n\n现在基于上面数据直接给出 JSON 格式的分析。\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        576,
+        0
+      ],
+      "id": "4ecb619d-ed8e-4ef9-9a9e-ec12935229d9",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        400,
+        192
+      ],
+      "id": "afebad4e-0a18-4965-847a-79a3e0cd2e3c",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "XV3alrx5RAp7sjXi",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "stock-analysis",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        0
+      ],
+      "id": "47dcb55f-794b-4de6-a30b-c8fe10b3f7f1",
+      "name": "Webhook",
+      "webhookId": "f6383dd7-75e9-45e6-8241-06a34eaface9",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "url": "=https://newsapi.org/v2/everything?q={{ $json.query.keyword }}&from={{ $json.query.fromtime }}&to={{ $json.query.totime }}&sortBy=popularity&apiKey=f34afd36c1234dacb7d7df5ccca062ec",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        464
+      ],
+      "id": "a7454b05-ec4f-46c6-8416-74c094e135a8",
+      "name": "NEWS"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol={{ $json.body.symbol }}&apikey=4BILOOXNJLA64CZ6 ",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5b7d91f7-4f3e-463a-8916-ef01aea7e9e5",
+      "name": "STOCKS"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=你是一个专门分析市场趋势和公司财务的金融分析师。根据以下新闻文章，提取并分析关键的金融信息。重点分析市场趋势、潜在的股市影响，以及与公司或行业相关的财务影响。\n\n文章：\n标题：{{ $json.articles[1].title }}\n描述：{{ $json.articles[1].description }}\n内容：{{ $json.articles[1].content }}\n\n执行以下任务：\n1. 确定文章中提到的公司或公司。\n2. 分析文章中描述的事件对股市的潜在财务影响。\n3. 考虑市场趋势、投资者情绪，以及由此事件带来的潜在风险或机会。\n4. 总结这篇新闻可能如何影响公司的股价或财务前景。\n5. 如果适用，提供有关公司增长、盈利能力和市场定位的见解。\n\n确保分析简明扼要、专注，并基于财务推理。提供相关的财务指标或股市数据（如果有或适用）。",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        432,
+        464
+      ],
+      "id": "37b97cd0-6eca-4145-8f9a-c61a550397c9",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        240,
+        656
+      ],
+      "id": "89689fa4-5646-410c-8adb-2573e192c41b",
+      "name": "DeepSeek Chat Model1",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "XV3alrx5RAp7sjXi",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "news-analysis",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        464
+      ],
+      "id": "cd20cc2f-4430-40ff-88bd-4f0a0e9bb12a",
+      "name": "Webhook1",
+      "webhookId": "7fb64c11-d0f5-4506-bb62-d7cfbe07ebf6"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        944,
+        464
+      ],
+      "id": "55a68a17-e9f8-4ca3-9536-0afd7cd53caa",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    text: $json[\"text\"]\n      .replace(/```[a-zA-Z]*/g, '')\n      .replace(/```/g, '')\n      .replace(/[#*`]/g, '')\n      .replace(/\\\\n/g, '\\n')\n      .replace(/\\n{2,}/g, '\\n') \n      .trim()\n  }\n}];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        464
+      ],
+      "id": "3d756768-7c04-41ec-bc93-6e234bd057c8",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        832
+      ],
+      "id": "14e416a6-98a9-409b-9828-3bf80424d81b",
+      "name": "When chat message received",
+      "webhookId": "9cb5ad76-bb6b-4eb8-a7b6-829a102e5cc5"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol={{ $json.query.stock_name }}&apikey=xxxx ",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        128,
+        1056
+      ],
+      "id": "bbf3a238-b381-41d4-a8ce-d37e1520baa1",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = items[0].json[\"Time Series (Daily)\"];\nconst latestDate = Object.keys(data)[0];\nconst latestInfo = data[latestDate];\n\nreturn [{\n  json: {\n    symbol: \"AAPL\",\n    date: latestDate,\n    open: latestInfo[\"1. open\"],\n    close: latestInfo[\"4. close\"],\n    high: latestInfo[\"2. high\"],\n    low: latestInfo[\"3. low\"],\n    volume: latestInfo[\"5. volume\"],\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        1056
+      ],
+      "id": "4f080b5a-30bf-41e1-9f00-71a778abd6b0",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=  股票代码:{{ $('HTTP Request1').item.json['Meta Data']['2. Symbol'] }}\n  日期:{{ $('HTTP Request1').item.json['Meta Data']['3. Last Refreshed'] }}\n  时区:{{ $('HTTP Request1').item.json['Meta Data']['5. Time Zone'] }}\n  开盘价:{{ $json.open }}\n  收盘价:{{ $json.close }}\n  最高价:{{ $json.high }}\n  最低价:{{ $json.low }}\n  成交量:{{ $json.volume }}\n\n结果数据json模板:\n{\n  \"stock\": {\n    \"code\": \"NVDA\",\n    \"name\": \"NVIDIA Corporation\",\n    \"market\": \"NASDAQ\",\n    \"currency\": \"USD\",\n    \"industry\": \"Semiconductors\",\n    \"sector\": \"Technology\"\n  },\n  \"date\": \"2025-09-19\",\n  \"timezone\": \"US/Eastern\",\n  \"price_data\": {\n    \"open\": 175.77,\n    \"close\": 176.67,\n    \"high\": 178.08,\n    \"low\": 175.18,\n    \"prev_close\": 175.00,\n    \"volume\": 237182143,\n    \"avg_volume_20d\": 175000000,\n    \"daily_change\": 0.67,\n    \"daily_change_percent\": 0.38\n  },\n  \"technical_analysis\": {\n    \"candle\": {\n      \"type\": \"small_bullish\",\n      \"upper_shadow\": 1.41,\n      \"lower_shadow\": 0.59,\n      \"body_size\": 0.90\n    },\n    \"trend\": {\n      \"short_term\": \"bullish\",\n      \"medium_term\": \"neutral\",\n      \"long_term\": \"bullish\",\n      \"notes\": \"短期多头略占优势，中期需观察市场整体波动\"\n    },\n    \"support_resistance\": {\n      \"support\": [\n        {\"level\": 175.18, \"strength\": \"strong\"},\n        {\"level\": 174.00, \"strength\": \"medium\"}\n      ],\n      \"resistance\": [\n        {\"level\": 178.08, \"strength\": \"medium\"},\n        {\"level\": 180.00, \"strength\": \"strong\"}\n      ]\n    },\n    \"indicators\": {\n      \"moving_averages\": {\n        \"ma5\": 175.50,\n        \"ma10\": 174.80,\n        \"ma20\": 173.90,\n        \"trend_signal\": \"slightly_bullish\"\n      },\n      \"rsi\": {\n        \"value\": 62,\n        \"interpretation\": \"轻微超买\"\n      },\n      \"macd\": {\n        \"macd_line\": 1.25,\n        \"signal_line\": 1.10,\n        \"histogram\": 0.15,\n        \"trend_signal\": \"bullish\"\n      },\n      \"bollinger_bands\": {\n        \"upper\": 178.50,\n        \"middle\": 175.00,\n        \"lower\": 171.50,\n        \"position\": \"near_middle\"\n      }\n    },\n    \"volatility\": {\n      \"daily_range_percent\": 1.65,\n      \"atr_14d\": 2.20\n    }\n  },\n  \"volume_analysis\": {\n    \"daily_volume\": 237182143,\n    \"avg_volume_20d\": 175000000,\n    \"volume_trend\": \"above_average\",\n    \"volume_spike\": true,\n    \"interpretation\": \"高成交量配合小幅上涨，短期获利回吐风险存在\"\n  },\n  \"fundamental_analysis\": {\n    \"market_cap\": \"900B\",\n    \"pe_ratio\": 55.0,\n    \"eps\": 3.20,\n    \"dividend_yield\": 0.15,\n    \"revenue_trend\": \"growing\",\n    \"profit_margin\": 38.0,\n    \"notes\": \"AI芯片需求强劲，长期基本面稳健\"\n  },\n  \"news_sentiment\": {\n    \"news_count\": 5,\n    \"positive\": 3,\n    \"neutral\": 1,\n    \"negative\": 1,\n    \"overall_sentiment\": \"positive\",\n    \"top_headlines\": [\n      {\"title\": \"NVIDIA发布新一代GPU\", \"sentiment\": \"positive\"},\n      {\"title\": \"AI芯片需求继续增长\", \"sentiment\": \"positive\"}\n    ]\n  },\n  \"investment_advice\": {\n    \"short_term\": {\n      \"strategy\": \"逢低布局，多头谨慎持有\",\n      \"buy_zone\": [175.18, 176.00],\n      \"take_profit_zone\": [178.00, 179.00],\n      \"stop_loss\": 174.50,\n      \"risk_level\": \"medium\"\n    },\n    \"medium_term\": {\n      \"strategy\": \"回调逐步建仓，趋势确认后加仓\",\n      \"buy_zone\": [170.00, 175.00],\n      \"take_profit_zone\": [180.00, 185.00],\n      \"stop_loss\": 169.00,\n      \"risk_level\": \"medium\"\n    },\n    \"long_term\": {\n      \"strategy\": \"关注公司基本面和行业发展，长期持有\",\n      \"risk_notes\": \"需关注宏观经济及行业周期风险\"\n    },\n    \"risk_warning\": \"短线可能出现获利回吐，高成交量但涨幅有限，控制仓位\"\n  },\n  \"macro_economic_factors\": {\n    \"interest_rate\": 5.25,\n    \"inflation_rate\": 3.8,\n    \"market_sentiment\": \"neutral\",\n    \"notes\": \"利率上升可能对高估值科技股形成压力\"\n  },\n  \"analysis_metadata\": {\n    \"analysis_timestamp\": \"2025-09-19T21:00:00Z\",\n    \"analyst\": \"AI-Finance-System-v1.0\",\n    \"data_sources\": [\"exchange_data\", \"financial_reports\", \"news_api\"],\n    \"confidence_level\": \"high\"\n  }\n}\n\n给出以上股票数据，在专业金融分析角度生成分析，给出投资建议，结果按照以上json模板返回，不要返回自然语言.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        576,
+        1024
+      ],
+      "id": "5d0cff1b-04e2-49f7-8f6a-bfdce4e518f4",
+      "name": "Basic LLM Chain2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        560,
+        1216
+      ],
+      "id": "db5321bf-ed7b-4dd5-ab93-a600a415c928",
+      "name": "DeepSeek Chat Model2",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "XV3alrx5RAp7sjXi",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "api/analyze",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -112,
+        1056
+      ],
+      "id": "711af46a-475a-4dfe-b6d0-3e8610a8dea9",
+      "name": "Webhook2",
+      "webhookId": "52cc1685-fa13-4535-866a-689f99856424"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1408,
+        1312
+      ],
+      "id": "969ba170-31c7-40c5-9c95-487ad92188cc",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * n8n Code Node\n * 输入：llm_text\n * 功能：提取文本中的第一个完整 JSON 对象\n */\n\nconst inputText = $input.first().json.text; // 替换为你的字段\n\nfunction extractJsonFromText(text) {\n    let stack = [];\n    let startIndex = -1;\n\n    for (let i = 0; i < text.length; i++) {\n        if (text[i] === '{') {\n            if (stack.length === 0) startIndex = i; // 第一次遇到 '{' 记住起始位置\n            stack.push('{');\n        } else if (text[i] === '}') {\n            stack.pop();\n            if (stack.length === 0 && startIndex !== -1) {\n                // 找到完整 JSON\n                const jsonString = text.slice(startIndex, i + 1);\n                try {\n                    return JSON.parse(jsonString);\n                } catch (error) {\n                    return { error: \"JSON parse failed\", raw: jsonString, message: error.message };\n                }\n            }\n        }\n    }\n\n    return { error: \"No JSON found in text\" };\n}\n\nconst extractedJson = extractJsonFromText(inputText);\n\nreturn [\n    {\n        json: {\n            extractedJson\n        }\n    }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        1024
+      ],
+      "id": "c63851e5-3cbe-4f19-ad6d-fa6f68fedc3d",
+      "name": "Code in JavaScript4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "STOCKS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STOCKS": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NEWS": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "NEWS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook1": {
+      "main": [
+        []
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b30479ca-d6ab-4577-9cda-9548f5cb681d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "654abd48b5f88650ad51f36e6277abec7f71f37ca04a49de4ff2ff959cd81017"
+  },
+  "id": "b12LqWrSe58OglFh",
+  "tags": []
+}

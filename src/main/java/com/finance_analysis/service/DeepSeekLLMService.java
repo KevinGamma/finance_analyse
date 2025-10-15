@@ -273,6 +273,68 @@ public class DeepSeekLLMService implements LLMService {
     }
 
     @Override
+    public String chat(String prompt) {
+        if (properties.getApiKey() == null || properties.getApiKey().isBlank()) {
+            throw new AnalysisException("DeepSeek API key is not configured");
+        }
+
+        log.info("Sending chat request to DeepSeek LLM (prompt length: {} chars)", prompt.length());
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setAccept(List.of(MediaType.APPLICATION_JSON));
+        headers.setBearerAuth(properties.getApiKey());
+
+        Map<String, Object> payload = Map.of(
+                "model", properties.getModel(),
+                "messages", List.of(
+                        Map.of("role", "user", "content", prompt)
+                ),
+                "temperature", 0.2,
+                "max_tokens", 4000
+        );
+
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(payload, headers);
+
+        try {
+            ResponseEntity<String> response = restTemplate.postForEntity(
+                    properties.getApiUrl(), request, String.class);
+
+            if (!response.getStatusCode().is2xxSuccessful()) {
+                log.error("DeepSeek API returned non-success status: {}", response.getStatusCode());
+                throw new AnalysisException("DeepSeek API failed with status: " + response.getStatusCode());
+            }
+
+            String responseBody = response.getBody();
+            if (responseBody == null || responseBody.isBlank()) {
+                throw new AnalysisException("DeepSeek API returned empty response");
+            }
+
+            JsonNode responseJson = objectMapper.readTree(responseBody);
+            
+            // Extract content from response (same logic as analyzeStock)
+            JsonNode choices = responseJson.path("choices");
+            if (choices.isEmpty()) {
+                throw new AnalysisException("DeepSeek response missing 'choices' field");
+            }
+
+            JsonNode message = choices.get(0).path("message");
+            String content = message.path("content").asText("");
+
+            if (content.isBlank()) {
+                throw new AnalysisException("DeepSeek returned empty content");
+            }
+
+            log.info("Successfully received chat response from DeepSeek (length: {} chars)", content.length());
+            return content;
+
+        } catch (Exception e) {
+            log.error("Failed to call DeepSeek chat API", e);
+            throw new AnalysisException("DeepSeek chat API call failed: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
     public String getModelName() {
         return properties.getModel();
     }

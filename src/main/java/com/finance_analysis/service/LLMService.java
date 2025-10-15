@@ -45,6 +45,16 @@ public interface LLMService {
     String getModelName();
 
     /**
+     * 通用聊天接口
+     * 发送提示词到 LLM 并获取响应
+     * 
+     * @param prompt 用户提示词
+     * @return LLM 的响应文本
+     * @throws com.finance_analysis.exception.AnalysisException 当调用失败时
+     */
+    String chat(String prompt);
+
+    /**
      * 获取 LLM 提供商名称
      * 
      * @return 提供商名称，例如 "DeepSeek", "OpenAI", "Anthropic" 等
