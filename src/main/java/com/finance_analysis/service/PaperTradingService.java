@@ -173,6 +173,7 @@ public class PaperTradingService {
         List<PaperPosition> positions = positionMapper.findByUser(userId);
         List<PaperPositionView> positionViews = new ArrayList<>();
         BigDecimal totalMarketValue = ZERO;
+        BigDecimal totalUnrealized = ZERO;
 
         for (PaperPosition position : positions) {
             PaperPositionView view = new PaperPositionView();
@@ -193,6 +194,7 @@ public class PaperTradingService {
                     view.setMarketValue(marketValue);
                     view.setUnrealizedPnl(unrealized);
                     totalMarketValue = scale(totalMarketValue.add(marketValue));
+                    totalUnrealized = scale(totalUnrealized.add(unrealized));
                 } else {
                     view.setMarketPrice(null);
                     view.setMarketValue(null);
@@ -209,10 +211,15 @@ public class PaperTradingService {
         }
 
         PaperAccountView accountView = new PaperAccountView();
-        accountView.setCashBalance(scale(account.getCashBalance()));
-        accountView.setRealizedPnl(scale(account.getRealizedPnl()));
+        BigDecimal cashBalance = scale(account.getCashBalance());
+        BigDecimal realizedPnl = scale(account.getRealizedPnl());
+        BigDecimal cumulativePnl = scale(realizedPnl.add(totalUnrealized));
+
+        accountView.setCashBalance(cashBalance);
+        accountView.setRealizedPnl(realizedPnl);
         accountView.setTotalMarketValue(totalMarketValue);
-        accountView.setTotalEquity(scale(account.getCashBalance().add(totalMarketValue)));
+        accountView.setTotalEquity(scale(cashBalance.add(totalMarketValue)));
+        accountView.setCumulativePnl(cumulativePnl);
 
         List<PaperOrder> recentOrders = orderMapper.findRecentByUser(userId, RECENT_ORDER_LIMIT);
         List<PaperOrderView> orderViews = new ArrayList<>();

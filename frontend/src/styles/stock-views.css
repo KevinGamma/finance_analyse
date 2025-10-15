@@ -63,8 +63,16 @@
 }
 
 /* 卡片标题样式 */
-.card-title,
 .card-header {
+  font-weight: 700 !important;
+  font-size: 20px !important;
+  color: #32475b !important;
+  letter-spacing: -0.3px;
+}
+
+.card-header .card-title,
+.card-title {
+  display: inline-block;
   font-weight: 700 !important;
   font-size: 20px !important;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -72,6 +80,16 @@
   -webkit-text-fill-color: transparent;
   background-clip: text;
   letter-spacing: -0.3px;
+}
+
+.card-header .back-btn {
+  font-weight: 600;
+  color: var(--el-color-primary) !important;
+  text-shadow: none;
+}
+
+.card-header .back-btn:hover {
+  color: var(--el-color-primary-dark-2, #337ecc) !important;
 }
 
 /* 自动完成输入框 */
