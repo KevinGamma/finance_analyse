@@ -50,6 +50,8 @@ public class DeepSeekLLMService implements LLMService {
     private static final String SYSTEM_PROMPT_FALLBACK = "You are the company's internal strategic advisor. Summaries must be written entirely in Simplified Chinese (简体中文) with narrative plus action items.";
 
     private static final String STOCK_ANALYSIS_PROMPT_TEMPLATE = """
+            你是一名严格遵循数据与格式的量化与技术分析助手。请仅基于以下当日数据进行分析与生成结构化 JSON，避免臆测历史与基本面：
+            
             股票代码: %s
             日期: %s
             时区: %s
@@ -59,100 +61,41 @@ public class DeepSeekLLMService implements LLMService {
             最低价: %s
             成交量: %s
             
-            结果数据json模板:
+            生成要求：
+            - 仅输出一个合法 JSON 对象，键名为中文，结构与下方模板完全一致，且不要输出任何多余文字、注释或代码块标记。
+            - 数值字段使用数字类型（不带单位），百分比字段使用字符串，保留4位小数并以%%结尾（例如 "1.2345%%"）。
+            - 仅基于当日数据进行判断；如涉及历史信息，请明确说明“历史日均量未知”。
+            - “短期偏向建议”必须为“多头 / 空头 / 中性”三选一，并附一句理由。
+            - 支撑位/阻力位可结合当日最高/最低/收盘推断，若无法合理估算，请明确写“无法准确估算”。
+            
+            输出 JSON 模板（请填充真实值）:
             {
-              "stock": {
-                "code": "NVDA",
-                "name": "NVIDIA Corporation",
-                "market": "NASDAQ",
-                "currency": "USD",
-                "industry": "Semiconductors",
-                "sector": "Technology"
+              "标题": "一句话总结价格方向/关键观点（不超过20字）",
+              "价格行为": {
+                "绝对变化": <收盘价-开盘价的绝对变化，浮点数>,
+                "百分比变化": "<相对开盘价的百分比变化，保留4位小数，单位%%>",
+                "波动幅度百分比": "<(最高价-最低价)/开盘价 的百分比，保留4位小数，单位%%>",
+                "解读": "对当日价格走势的简要解读（2-3句）"
               },
-              "date": "2025-09-19",
-              "timezone": "US/Eastern",
-              "price_data": {
-                "open": 175.77,
-                "close": 176.67,
-                "high": 178.08,
-                "low": 175.18,
-                "prev_close": 175.00,
-                "volume": 237182143,
-                "avg_volume_20d": 175000000,
-                "daily_change": 0.67,
-                "daily_change_percent": 0.38
+              "成交量分析": {
+                "成交量": <成交量整数>,
+                "成交量说明": "仅基于当日成交量对市场强弱进行判断（说明理由，例如是否明显高于常见日均量 — 若无历史数据说明‘历史日均量未知’）"
               },
-              "technical_analysis": {
-                "candle": {
-                  "type": "small_bullish",
-                  "upper_shadow": 1.41,
-                  "lower_shadow": 0.59,
-                  "body_size": 0.90
-                },
-                "trend": {
-                  "short_term": "bullish",
-                  "medium_term": "neutral",
-                  "long_term": "bullish",
-                  "notes": "短期多头略占优势，中期需观察市场整体波动"
-                },
-                "support_resistance": {
-                  "support_1": 175.00,
-                  "support_2": 170.50,
-                  "resistance_1": 178.00,
-                  "resistance_2": 180.00
-                },
-                "technical_indicators": {
-                  "rsi_14": 55.3,
-                  "macd": 0.45,
-                  "macd_signal": 0.38,
-                  "bollinger_upper": 179.50,
-                  "bollinger_lower": 172.00,
-                  "bollinger_middle": 175.75
-                },
-                "pattern": {
-                  "name": "consolidation",
-                  "reliability": "medium",
-                  "notes": "价格在支撑与阻力之间整理"
-                }
+              "技术信号": {
+                "支撑位估算": "基于当日最低价与收盘价估算的短期支撑位（数值）或说明无法准确估算",
+                "阻力位估算": "基于当日最高价与收盘价估算的短期阻力位（数值）或说明无法准确估算",
+                "短期偏向建议": "多头 / 空头 / 中性（并给出一句话理由）"
               },
-              "investment_advice": {
-                "overall_rating": "hold",
-                "confidence": 75,
-                "short_term": {
-                  "strategy": "短线交易者可在支撑位附近轻仓尝试，快进快出",
-                  "buy_zone": [175.18, 176.00],
-                  "take_profit_zone": [178.00, 179.00],
-                  "stop_loss": 174.50,
-                  "risk_level": "medium"
-                },
-                "medium_term": {
-                  "strategy": "回调逐步建仓，趋势确认后加仓",
-                  "buy_zone": [170.00, 175.00],
-                  "take_profit_zone": [180.00, 185.00],
-                  "stop_loss": 169.00,
-                  "risk_level": "medium"
-                },
-                "long_term": {
-                  "strategy": "关注公司基本面和行业发展，长期持有",
-                  "risk_notes": "需关注宏观经济及行业周期风险"
-                },
-                "risk_warning": "短线可能出现获利回吐，高成交量但涨幅有限，控制仓位"
-              },
-              "macro_economic_factors": {
-                "interest_rate": 5.25,
-                "inflation_rate": 3.8,
-                "market_sentiment": "neutral",
-                "notes": "利率上升可能对高估值科技股形成压力"
-              },
-              "analysis_metadata": {
-                "analysis_timestamp": "2025-09-19T21:00:00Z",
-                "analyst": "AI-Finance-System-v1.0",
-                "data_sources": ["exchange_data", "financial_reports", "news_api"],
-                "confidence_level": "high"
-              }
+              "风险与后续措施": [
+                "列出2-4条仅基于当日数据的风险或注意事项（简明句子）",
+                "列出2-4条建议的后续数据或操作（例如：查看前30日价格与成交量、检查当日新闻、期权隐含波动率等)"
+              ],
+              "置信度": "模型仅基于当日数据判断的置信度（低/中/高），并给出一句话说明"
             }
             
-            给出以上股票数据，在专业金融分析角度生成分析，给出投资建议，结果按照以上json模板返回，不要返回自然语言。
+            重要：
+            - 百分比字符串示例需形如 "1.2345%%"（注意保留4位小数与百分号）。
+            - 请勿返回除上述 JSON 之外的任何内容。
             """;
 
     private final DeepSeekProperties properties;
@@ -198,8 +141,10 @@ public class DeepSeekLLMService implements LLMService {
                 "messages", List.of(
                         Map.of("role", "user", "content", prompt)
                 ),
+                // 强制要求返回标准 JSON
+                "response_format", Map.of("type", "json_object"),
                 "temperature", 0.2,
-                "max_tokens", 4000
+                "max_tokens", 2000
         );
 
         HttpEntity<Map<String, Object>> request = new HttpEntity<>(payload, headers);

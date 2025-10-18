@@ -25,7 +25,7 @@
         </el-form>
       </div>
 
-      <el-table v-if="filteredRows.length" :data="filteredRows" :loading="loading" border height="560">
+      <el-table v-if="filteredRows.length" :data="filteredRows" :loading="loading" border height="560" :header-cell-style="{ color: '#fff' }">
         <el-table-column prop="stockCode" label="股票" width="160" />
         <el-table-column prop="analysisType" label="类型" width="140">
           <template #default="scope">{{ label(scope.row.analysisType) }}</template>
@@ -126,4 +126,8 @@ onMounted(load);
 .dialog-meta { margin-bottom: 12px; color: #6b7a90; }
 .dialog-divider { height: 1px; background: #e0e6ed; margin: 12px 0; }
 .section-sub-title { margin: 8px 0 12px; font-size: 14px; font-weight: 600; color: #32475b; }
+:deep(.el-table__header th) {
+  color: #fff !important;
+  font-weight: bold;
+}
 </style>

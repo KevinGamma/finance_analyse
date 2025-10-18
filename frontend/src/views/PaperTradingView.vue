@@ -54,7 +54,7 @@
                 class="sell-quick-actions"
               >
                 <span class="quick-actions-label">快捷数量：</span>
-                <el-button size="small" plain @click="applySellQuantity('ALL')">全仓</el-button>
+                <el-button size="small" plain @click="applySellQuantity('ALL')">全仓.0</el-button>
                 <el-button size="small" plain @click="applySellQuantity(0.5)">1/2</el-button>
                 <el-button size="small" plain @click="applySellQuantity(1 / 3)">1/3</el-button>
                 <el-button size="small" plain @click="applySellQuantity(0.25)">1/4</el-button>
@@ -119,6 +119,7 @@
             highlight-current-row
             row-key="symbol"
             :current-row-key="selectedPositionSymbol"
+            :header-cell-style="{ color: '#fff' }"
             @row-click="handlePositionClick"
           >
             <el-table-column prop="symbol" label="股票" width="120" />
@@ -155,6 +156,7 @@
             border
             height="420"
             empty-text="暂无成交记录"
+            :header-cell-style="{ color: '#fff' }"
           >
             <el-table-column prop="executedAt" label="成交时间" width="180">
               <template #default="scope">{{ formatDate(scope.row.executedAt) }}</template>

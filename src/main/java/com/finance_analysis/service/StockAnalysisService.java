@@ -90,10 +90,17 @@ public class StockAnalysisService {
             emitProgress(progressCallback, AnalysisProgressEvent.callingLLM(stockCode, modelName));
             JsonNode analysisResult = llmAnalysisService.analyzeStock(stockData);
             
-            // Step 4: Merge enriched market data with LLM analysis
+            // Step 4: Decide payload shape by analysis type
             emitProgress(progressCallback, AnalysisProgressEvent.retrieving(stockCode));
-            ObjectNode mergedResult = mergeAnalysisWithMarketData(enrichedMarketData, analysisResult);
-            String rawResponse = mergedResult.toString();
+            String rawResponse;
+            if (TYPE_COMPREHENSIVE.equals(normalizedType)) {
+                // 综合分析：按需求返回纯 LLM JSON（中文键名与固定结构）
+                rawResponse = analysisResult.toString();
+            } else {
+                // 结构化分析：保留增强的市场数据便于前端绘图与指标展示
+                ObjectNode mergedResult = mergeAnalysisWithMarketData(enrichedMarketData, analysisResult);
+                rawResponse = mergedResult.toString();
+            }
             
             // Step 5: Persist and return result
             emitProgress(progressCallback, AnalysisProgressEvent.persisting(stockCode));
