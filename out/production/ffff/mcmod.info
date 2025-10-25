@@ -1,0 +1,16 @@
+[
+{
+  "modid": "fuckthisup",
+  "name": "FUCK THIS UP",
+  "description": "FUCK THIS UP.",
+  "version": "1.0",
+  "mcversion": "${mcversion}",
+  "url": "www.fuckthisup.com",
+  "updateUrl": "www.fuckthisup.com",
+  "authorList": ["Chilliziehen"],
+  "credits": "感谢你妈逼的forge团队老子构建这坨gradle换了三四个源，草死你妈跑不脱的.",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]
