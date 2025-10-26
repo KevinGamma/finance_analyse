@@ -27,6 +27,7 @@ public class SpeedUpTorch extends PotionTorch {
         this.setBlockTextureName(ModMain.MODID + ":torch_on");
         this.setLightLevel(1.0F);
         this.setCreativeTab(CreativeTabs.tabTools);
+
     }
 
     public void onPlayerNearBy(EntityPlayer player) {
