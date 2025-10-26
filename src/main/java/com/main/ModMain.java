@@ -1,5 +1,7 @@
 package com.main;
 
+import com.proxy.CommonProxy;
+import cpw.mods.fml.common.SidedProxy;
 import net.minecraft.init.Blocks;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.Mod.EventHandler;
@@ -18,16 +20,24 @@ public class ModMain
     public static final String MODID = "fuckthisup";
     public static final String VERSION = "1.0";
 
+    @SidedProxy
+            (
+                clientSide = "com.proxy.ClientProxy",
+                serverSide = "com.proxy.ServerProxy"
+            )
+    public static CommonProxy proxy;
+
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event)
     {
-        ModItems.init();
+        proxy.preInit(event);
         System.out.println("Pre Initialization Complete idiot.");
     }
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event)
     {
+        proxy.init(event);
         // some example code
         System.out.println("DIRT BLOCK >> "+Blocks.dirt.getUnlocalizedName());
     }

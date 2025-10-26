@@ -1,33 +1,42 @@
-[11:37:54] [main/INFO]: Setting user: Player78
-[11:37:54] [Client thread/INFO]: LWJGL Version: 2.9.1
-[11:38:00] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:FUCK THIS UP
-[11:38:01] [Sound Library Loader/INFO]: Sound engine started
-[11:38:02] [Client thread/INFO]: Created: 16x16 textures/blocks-atlas
-[11:38:02] [Client thread/INFO]: Created: 16x16 textures/items-atlas
-[11:38:02] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:FUCK THIS UP
-[11:38:02] [Client thread/INFO]: Created: 512x256 textures/blocks-atlas
-[11:38:03] [Client thread/INFO]: Created: 256x256 textures/items-atlas
-[11:38:03] [Sound Library Loader/INFO]: Sound engine started
-[11:38:31] [Server thread/INFO]: Starting integrated minecraft server version 1.7.10
-[11:38:31] [Server thread/INFO]: Generating keypair
-[11:38:32] [Server thread/INFO]: Preparing start region for level 0
-[11:38:32] [Server thread/INFO]: Changing view distance to 12, from 10
-[11:38:33] [Server thread/INFO]: Player78[local:E:63530852] logged in with entity id 352 at (-177.2781043975988, 72.0, 240.48284399940422)
-[11:38:33] [Server thread/INFO]: Player78 加入了游戏
-[11:38:35] [Server thread/INFO]: Player78 刚刚获得了 [打开物品栏] 成就！
-[11:38:35] [Client thread/INFO]: [CHAT] Player78 刚刚获得了 [打开物品栏] 成就！
-[11:39:20] [Server thread/INFO]: Saving and pausing game...
-[11:39:20] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
-[11:39:20] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
-[11:39:20] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
-[11:39:27] [Server thread/INFO]: Saving and pausing game...
-[11:39:27] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
-[11:39:27] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
-[11:39:27] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
-[11:39:27] [Client thread/INFO]: Stopping!
-[11:39:27] [Server thread/INFO]: Stopping server
-[11:39:27] [Server thread/INFO]: Saving players
-[11:39:28] [Server thread/INFO]: Saving worlds
-[11:39:28] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
-[11:39:28] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
-[11:39:28] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[18:03:33] [main/INFO]: Setting user: Player500
+[18:03:34] [Client thread/INFO]: LWJGL Version: 2.9.1
+[18:03:40] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:FUCK THIS UP
+[18:03:41] [Sound Library Loader/INFO]: Sound engine started
+[18:03:42] [Client thread/INFO]: Created: 16x16 textures/blocks-atlas
+[18:03:42] [Client thread/INFO]: Created: 16x16 textures/items-atlas
+[18:03:42] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:FUCK THIS UP
+[18:03:42] [Client thread/INFO]: Created: 512x256 textures/blocks-atlas
+[18:03:42] [Client thread/INFO]: Created: 256x256 textures/items-atlas
+[18:03:43] [Sound Library Loader/INFO]: Sound engine started
+[18:03:46] [Server thread/INFO]: Starting integrated minecraft server version 1.7.10
+[18:03:46] [Server thread/INFO]: Generating keypair
+[18:03:46] [Server thread/INFO]: Preparing start region for level 0
+[18:03:47] [Server thread/INFO]: Changing view distance to 12, from 10
+[18:03:47] [Server thread/INFO]: Player500[local:E:6a5a1240] logged in with entity id 204 at (-259.10698498348046, 79.0, 517.6999999880791)
+[18:03:47] [Server thread/INFO]: Player500 加入了游戏
+[18:04:00] [Server thread/INFO]: [Player500: 将时间设为 1000]
+[18:04:00] [Client thread/INFO]: [CHAT] 将时间设为 1000
+[18:04:04] [Server thread/INFO]: [Player500: 您的游戏模式已被设置为 生存模式 ]
+[18:04:04] [Client thread/INFO]: [CHAT] 您的游戏模式已更新
+[18:04:04] [Server thread/INFO]: Saving and pausing game...
+[18:04:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[18:04:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[18:04:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[18:04:14] [Server thread/INFO]: [Player500: 您的游戏模式已被设置为 创造模式 ]
+[18:04:14] [Client thread/INFO]: [CHAT] 您的游戏模式已更新
+[18:04:15] [Server thread/INFO]: Saving and pausing game...
+[18:04:15] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[18:04:15] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[18:04:15] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[18:04:29] [Client thread/INFO]: Warning: Clientside chunk ticking took 136 ms
+[18:04:33] [Server thread/INFO]: Saving and pausing game...
+[18:04:33] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[18:04:33] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[18:04:33] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[18:04:34] [Server thread/INFO]: Stopping server
+[18:04:34] [Server thread/INFO]: Saving players
+[18:04:34] [Server thread/INFO]: Saving worlds
+[18:04:34] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[18:04:34] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[18:04:34] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[18:04:35] [Client thread/INFO]: Stopping!

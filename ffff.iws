@@ -4,13 +4,64 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="280885ff-5234-4403-abd8-454d69581c00" name="更改" comment="" />
+    <list default="true" id="280885ff-5234-4403-abd8-454d69581c00" name="更改" comment="init">
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/Block/PotionTorch.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/Block/SpeedUpTorch.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/EntityFX/EntityColoredFlameFX.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/Items/ThunderboltStickItem.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/Items/WaterFloodStickItem.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/main/ModBlocks.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/main/ModRecipes.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/proxy/ClientProxy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/proxy/CommonProxy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/proxy/ServerProxy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/util/CustomStringGenerator.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/util/Handler/KillStreakHandler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/util/Handler/TorchNearByHandler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/util/ModHandlers.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/util/ServerBroadcastHelper.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/assets/fuckthisup/lang/en_US.lang" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/4.5/fileContent/annotation-processors.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/4.5/fileContent/annotation-processors.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/4.5/fileContent/fileContent.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/4.5/fileContent/fileContent.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/4.5/fileHashes/fileHashes.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/4.5/fileHashes/fileHashes.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/4.5/fileHashes/fileHashes.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/4.5/fileHashes/fileHashes.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/4.5/fileHashes/resourceHashesCache.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/4.5/fileHashes/resourceHashesCache.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/4.5/taskHistory/taskHistory.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/4.5/taskHistory/taskHistory.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/4.5/taskHistory/taskHistory.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/4.5/taskHistory/taskHistory.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ffff.iws" beforeDir="false" afterPath="$PROJECT_DIR$/ffff.iws" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/config/splash.properties" beforeDir="false" afterPath="$PROJECT_DIR$/idea/config/splash.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/logs/2025-10-25-1.log.gz" beforeDir="false" afterPath="$PROJECT_DIR$/idea/logs/2025-10-25-1.log.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/logs/fml-client-1.log" beforeDir="false" afterPath="$PROJECT_DIR$/idea/logs/fml-client-1.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/logs/fml-client-latest.log" beforeDir="false" afterPath="$PROJECT_DIR$/idea/logs/fml-client-latest.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/logs/fml-junk-earlystartup.log" beforeDir="false" afterPath="$PROJECT_DIR$/idea/logs/fml-junk-earlystartup.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/logs/latest.log" beforeDir="false" afterPath="$PROJECT_DIR$/idea/logs/latest.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/saves/新的世界/DIM-1/data/villages.dat" beforeDir="false" afterPath="$PROJECT_DIR$/idea/saves/新的世界/DIM-1/data/villages.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/saves/新的世界/DIM1/data/villages.dat" beforeDir="false" afterPath="$PROJECT_DIR$/idea/saves/新的世界/DIM1/data/villages.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/saves/新的世界/data/Mineshaft.dat" beforeDir="false" afterPath="$PROJECT_DIR$/idea/saves/新的世界/data/Mineshaft.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/saves/新的世界/data/villages.dat" beforeDir="false" afterPath="$PROJECT_DIR$/idea/saves/新的世界/data/villages.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/saves/新的世界/level.dat" beforeDir="false" afterPath="$PROJECT_DIR$/idea/saves/新的世界/level.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/saves/新的世界/level.dat_old" beforeDir="false" afterPath="$PROJECT_DIR$/idea/saves/新的世界/level.dat_old" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/saves/新的世界/region/r.-1.-1.mca" beforeDir="false" afterPath="$PROJECT_DIR$/idea/saves/新的世界/region/r.-1.-1.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/saves/新的世界/region/r.-1.0.mca" beforeDir="false" afterPath="$PROJECT_DIR$/idea/saves/新的世界/region/r.-1.0.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/saves/新的世界/region/r.0.0.mca" beforeDir="false" afterPath="$PROJECT_DIR$/idea/saves/新的世界/region/r.0.0.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/saves/新的世界/session.lock" beforeDir="false" afterPath="$PROJECT_DIR$/idea/saves/新的世界/session.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/idea/usernamecache.json" beforeDir="false" afterPath="$PROJECT_DIR$/idea/usernamecache.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/out/production/ffff/assets/fuckthisup/textures/items/fuckthisup.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/out/production/ffff/com/main/Items/fuckupItem.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/out/production/ffff/com/main/ModItems.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/ffff/com/main/ModItems.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/out/production/ffff/com/main/ModMain.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/ffff/com/main/ModMain.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/Items/fuckupItem.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/main/ModItems.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/main/ModItems.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/main/ModMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/main/ModMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/assets/fuckthisup/textures/items/fuckthisup.png" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/assets/fuckthisup/textures/items/thunderbolt_stick.png" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
-  <component name="ChangesViewManager" flattened_view="true" show_ignored="false" />
   <component name="CreatePatchCommitExecutor">
     <option name="PATCH_PATH" value="" />
     <option name="REVERSE_PATCH" value="false" />
@@ -57,6 +108,7 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
+        <option value="Interface" />
         <option value="Class" />
       </list>
     </option>
@@ -97,12 +149,16 @@
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "vue.rearranger.settings.migration": "true",
-    "应用程序.Minecraft Client.executor": "Run"
+    "应用程序.Minecraft Client.executor": "Run",
+    "应用程序.Minecraft Server.executor": "Run"
   }
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\Repositories\MinecraftMod\MDK\ffff\src\main\resources" />
+    </key>
+    <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
+      <recent name="com.util.Handler" />
     </key>
   </component>
   <component name="RunManager" selected="应用程序.Minecraft Client">
@@ -208,14 +264,25 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1761361859707</updated>
-      <workItem from="1761361861779" duration="1852000" />
+      <workItem from="1761361861779" duration="29544000" />
     </task>
+    <task id="LOCAL-00001" summary="init">
+      <option name="closed" value="true" />
+      <created>1761363736286</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1761363736286</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
+    <MESSAGE value="init" />
+    <option name="LAST_COMMIT_MESSAGE" value="init" />
     <option name="MAKE_NEW_CHANGELIST_ACTIVE" value="true" />
   </component>
 </project>
